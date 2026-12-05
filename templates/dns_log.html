@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,17 +7,17 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Blocked activity</h1>
+        <h1>Hoạt động bị chặn</h1>
     </div>
-    <p class="subtitle">What the on-device filter has blocked recently, so you can see if something's worth a conversation.</p>
+    <p class="subtitle">Các nội dung bộ lọc trên thiết bị đã chặn gần đây, để phụ huynh biết những vấn đề cần trao đổi với trẻ.</p>
 
     {% if devices.is_empty() %}
-    <p class="empty-state">No devices yet.</p>
+    <p class="empty-state">Chưa có thiết bị.</p>
     {% else %}
     <div class="card">
-        <label for="device_select">Device</label>
+        <label for="device_select">Thiết bị</label>
         <select id="device_select" onchange="if (this.value) location.href='/dns/log?device=' + this.value;" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text);">
-            <option value="">Choose a device&hellip;</option>
+            <option value="">Chọn thiết bị&hellip;</option>
             {% for d in devices %}
             <option value="{{ d.id }}" {% if d.id == selected_id %}selected{% endif %}>{{ d.name }}</option>
             {% endfor %}
@@ -26,12 +26,12 @@
 
     {% if let Some(device) = selected %}
     <div class="card">
-        <h2>Recent blocks for {{ device.name }}</h2>
+        <h2>Các lượt chặn gần đây của {{ device.name }}</h2>
         {% if events.is_empty() %}
-        <p class="subtitle">Nothing blocked yet.</p>
+        <p class="subtitle">Chưa có lượt chặn.</p>
         {% else %}
         <table>
-            <thead><tr><th>Domain</th><th>Category</th><th>When</th></tr></thead>
+            <thead><tr><th>Tên miền</th><th>Danh mục</th><th>Thời gian</th></tr></thead>
             <tbody>
             {% for e in events %}
             <tr>

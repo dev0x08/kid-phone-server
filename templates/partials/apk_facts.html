@@ -1,14 +1,14 @@
 {# Expects `apk` (crate::apk::ApkInfo) in scope. #}
-<p>Version {{ apk.version_label() }}{% if let Some(sdk) = apk.min_sdk %} &middot; needs Android API {{ sdk }}+{% endif %} &middot; <span class="subtitle">{{ apk.package_name }}</span></p>
+<p >Phiên bản {{ apk.version_label() }}{% if let Some(sdk) = apk.min_sdk %} &middot; yêu cầu Android API {{ sdk }}+{% endif %} &middot; <span class="subtitle">{{ apk.package_name }}</span></p>
 {% let labels = apk.sensitive_labels() %}
 {% if labels.is_empty() %}
-<p>Sensitive access: none</p>
+<p>Quyền truy cập nhạy cảm: không có</p>
 {% else %}
-<p>Sensitive access: {% for label in labels %}{{ label }}{% if !loop.last %}, {% endif %}{% endfor %}</p>
+<p>Quyền truy cập nhạy cảm: {% for label in labels %}{{ label }}{% if !loop.last %}, {% endif %}{% endfor %}</p>
 {% endif %}
-<p class="subtitle">Signing key {{ apk.cert_short() }}</p>
+<p class="subtitle">Khóa ký {{ apk.cert_short() }}</p>
 <details>
-    <summary class="subtitle" style="cursor:pointer;">All {{ apk.permissions.len() }} permissions</summary>
+    <summary class="subtitle" style="cursor:pointer;">Tất cả {{ apk.permissions.len() }} quyền</summary>
     <ul class="subtitle">
         {% for permission in apk.permissions %}
         <li>{{ permission }}</li>

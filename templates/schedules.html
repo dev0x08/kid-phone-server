@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,58 +7,58 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Schedules</h1>
+        <h1>Lịch sử dụng</h1>
     </div>
-    <p class="subtitle">Every device follows the global default below unless it has its own custom schedule turned on.</p>
+    <p class="subtitle">Mọi thiết bị tuân theo lịch mặc định bên dưới trừ khi bật lịch riêng.</p>
 
     <form method="post" action="/schedules/global" class="card">
-        <h2>Global default</h2>
-        <p class="subtitle">Leave a field blank for no restriction at that time.</p>
+        <h2>Mặc định chung</h2>
+        <p class="subtitle">Để trống trường nếu không muốn giới hạn vào thời điểm đó.</p>
         <div class="schedule-grid">
             <div>
-                <label for="global_weekday_start">Weekday allowed from</label>
+                <label for="global_weekday_start">Ngày thường cho phép từ</label>
                 <input type="time" id="global_weekday_start" name="weekday_start" value="{{ global_weekday_start }}">
             </div>
             <div>
-                <label for="global_weekday_end">until</label>
+                <label for="global_weekday_end">đến</label>
                 <input type="time" id="global_weekday_end" name="weekday_end" value="{{ global_weekday_end }}">
             </div>
         </div>
-        <button type="button" class="button-small button-secondary" onclick="document.getElementById('global_weekday_start').value='';document.getElementById('global_weekday_end').value='';">Clear weekday schedule</button>
+        <button type="button" class="button-small button-secondary" onclick="document.getElementById('global_weekday_start').value='';document.getElementById('global_weekday_end').value='';">Xóa lịch ngày thường</button>
 
         <div class="schedule-grid" style="margin-top:16px;">
             <div>
-                <label for="global_weekend_start">Weekend allowed from</label>
+                <label for="global_weekend_start">Cuối tuần cho phép từ</label>
                 <input type="time" id="global_weekend_start" name="weekend_start" value="{{ global_weekend_start }}">
             </div>
             <div>
-                <label for="global_weekend_end">until</label>
+                <label for="global_weekend_end">đến</label>
                 <input type="time" id="global_weekend_end" name="weekend_end" value="{{ global_weekend_end }}">
             </div>
         </div>
-        <button type="button" class="button-small button-secondary" onclick="document.getElementById('global_weekend_start').value='';document.getElementById('global_weekend_end').value='';">Clear weekend schedule</button>
+        <button type="button" class="button-small button-secondary" onclick="document.getElementById('global_weekend_start').value='';document.getElementById('global_weekend_end').value='';">Xóa lịch cuối tuần</button>
 
         <div class="schedule-grid" style="margin-top:16px;">
             <div>
-                <label for="global_bedtime_start">Bedtime lock from</label>
+                <label for="global_bedtime_start">Khóa giờ ngủ từ</label>
                 <input type="time" id="global_bedtime_start" name="bedtime_start" value="{{ global_bedtime_start }}">
             </div>
             <div>
-                <label for="global_bedtime_end">until</label>
+                <label for="global_bedtime_end">đến</label>
                 <input type="time" id="global_bedtime_end" name="bedtime_end" value="{{ global_bedtime_end }}">
             </div>
         </div>
-        <button type="button" class="button-small button-secondary" onclick="document.getElementById('global_bedtime_start').value='';document.getElementById('global_bedtime_end').value='';">Clear bedtime schedule</button>
+        <button type="button" class="button-small button-secondary" onclick="document.getElementById('global_bedtime_start').value='';document.getElementById('global_bedtime_end').value='';">Xóa lịch giờ ngủ</button>
 
-        <button type="submit" style="margin-top:16px;">Save global default</button>
+        <button type="submit" style="margin-top:16px;">Lưu mặc định chung</button>
     </form>
 
     <div class="card">
-        <h2>Per-device override</h2>
-        <p class="subtitle">Pick a device to give it its own schedule instead of the global default above.</p>
+        <h2>Lịch riêng theo thiết bị</h2>
+        <p class="subtitle">Chọn thiết bị để đặt lịch riêng thay cho lịch mặc định chung.</p>
         <form method="get" action="/schedules">
             <select name="device" onchange="this.form.submit()" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text);">
-                <option value="">Select a device&hellip;</option>
+                <option value="">Chọn thiết bị&hellip;</option>
                 {% for d in devices %}
                 <option value="{{ d.id }}" {% if d.selected %}selected{% endif %}>{{ d.name }}</option>
                 {% endfor %}
@@ -74,44 +74,44 @@
             Use a custom schedule for this device instead of the global default
         </label>
 
-        <p class="subtitle" style="margin-top:12px;">Leave a field blank for no restriction at that time. These only take effect while the box above is checked.</p>
+        <p class="subtitle" style="margin-top:12px;">Để trống trường nếu không muốn giới hạn vào thời điểm đó. Các cài đặt chỉ có hiệu lực khi chọn ô phía trên.</p>
         <div class="schedule-grid">
             <div>
-                <label for="device_weekday_start">Weekday allowed from</label>
+                <label for="device_weekday_start">Ngày thường cho phép từ</label>
                 <input type="time" id="device_weekday_start" name="weekday_start" value="{{ sel.weekday_start }}">
             </div>
             <div>
-                <label for="device_weekday_end">until</label>
+                <label for="device_weekday_end">đến</label>
                 <input type="time" id="device_weekday_end" name="weekday_end" value="{{ sel.weekday_end }}">
             </div>
         </div>
-        <button type="button" class="button-small button-secondary" onclick="document.getElementById('device_weekday_start').value='';document.getElementById('device_weekday_end').value='';">Clear weekday schedule</button>
+        <button type="button" class="button-small button-secondary" onclick="document.getElementById('device_weekday_start').value='';document.getElementById('device_weekday_end').value='';">Xóa lịch ngày thường</button>
 
         <div class="schedule-grid" style="margin-top:16px;">
             <div>
-                <label for="device_weekend_start">Weekend allowed from</label>
+                <label for="device_weekend_start">Cuối tuần cho phép từ</label>
                 <input type="time" id="device_weekend_start" name="weekend_start" value="{{ sel.weekend_start }}">
             </div>
             <div>
-                <label for="device_weekend_end">until</label>
+                <label for="device_weekend_end">đến</label>
                 <input type="time" id="device_weekend_end" name="weekend_end" value="{{ sel.weekend_end }}">
             </div>
         </div>
-        <button type="button" class="button-small button-secondary" onclick="document.getElementById('device_weekend_start').value='';document.getElementById('device_weekend_end').value='';">Clear weekend schedule</button>
+        <button type="button" class="button-small button-secondary" onclick="document.getElementById('device_weekend_start').value='';document.getElementById('device_weekend_end').value='';">Xóa lịch cuối tuần</button>
 
         <div class="schedule-grid" style="margin-top:16px;">
             <div>
-                <label for="device_bedtime_start">Bedtime lock from</label>
+                <label for="device_bedtime_start">Khóa giờ ngủ từ</label>
                 <input type="time" id="device_bedtime_start" name="bedtime_start" value="{{ sel.bedtime_start }}">
             </div>
             <div>
-                <label for="device_bedtime_end">until</label>
+                <label for="device_bedtime_end">đến</label>
                 <input type="time" id="device_bedtime_end" name="bedtime_end" value="{{ sel.bedtime_end }}">
             </div>
         </div>
-        <button type="button" class="button-small button-secondary" onclick="document.getElementById('device_bedtime_start').value='';document.getElementById('device_bedtime_end').value='';">Clear bedtime schedule</button>
+        <button type="button" class="button-small button-secondary" onclick="document.getElementById('device_bedtime_start').value='';document.getElementById('device_bedtime_end').value='';">Xóa lịch giờ ngủ</button>
 
-        <button type="submit" style="margin-top:16px;">Save {{ sel.name }}'s schedule</button>
+        <button type="submit" style="margin-top:16px;">Lưu lịch của {{ sel.name }}</button>
     </form>
     {% endif %}
 </main>
