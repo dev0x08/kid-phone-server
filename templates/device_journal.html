@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -9,13 +9,13 @@
     <div class="page-header">
         <h1>{{ device.name }}</h1>
     </div>
-    <p class="subtitle">Conversations pulled from this device's messenger. <a href="/devices/{{ device.id }}">&larr; Back to device</a></p>
+    <p class="subtitle">Cuộc trò chuyện được đồng bộ từ ứng dụng nhắn tin của thiết bị. <a href="/devices/{{ device.id }}">&larr; Quay lại thiết bị</a></p>
 
     {% if threads.is_empty() %}
-    <p class="empty-state">Nothing synced yet - either this device isn't running the messenger fork, or it hasn't reported in.</p>
+    <p class="empty-state">Chưa có dữ liệu đồng bộ: thiết bị chưa dùng ứng dụng nhắn tin tương thích hoặc chưa gửi dữ liệu.</p>
     {% else %}
     <div class="card">
-        <label for="thread_select">Conversation</label>
+        <label for="thread_select">Cuộc trò chuyện</label>
         <select id="thread_select" onchange="if (this.value) location.href='/devices/{{ device.id }}/journal?thread_id=' + this.value;" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text);">
             {% for t in threads %}
             <option value="{{ t.thread_id }}" {% if let Some(sel) = selected_thread_id %}{% if t.thread_id == *sel %}selected{% endif %}{% endif %}>
@@ -27,7 +27,7 @@
 
     <div class="card">
         {% if entries.is_empty() %}
-        <p class="subtitle">No messages in this conversation yet.</p>
+        <p class="subtitle">Chưa có tin nhắn trong cuộc trò chuyện này.</p>
         {% else %}
         <div class="journal-transcript">
             {% for e in entries %}
@@ -50,16 +50,16 @@
                                 <source src="/devices/{{ device.id }}/journal/media/{{ e.remote_id }}" type="{{ ct }}">
                             </audio>
                             {% else %}
-                            <a href="/devices/{{ device.id }}/journal/media/{{ e.remote_id }}" target="_blank" rel="noopener">&#128206; Download attachment</a>
+                            <a href="/devices/{{ device.id }}/journal/media/{{ e.remote_id }}" target="_blank" rel="noopener">&#128206; Tải tệp đính kèm</a>
                             {% endif %}
                         {% else %}
-                        <a href="/devices/{{ device.id }}/journal/media/{{ e.remote_id }}" target="_blank" rel="noopener">&#128206; Download attachment</a>
+                        <a href="/devices/{{ device.id }}/journal/media/{{ e.remote_id }}" target="_blank" rel="noopener">&#128206; Tải tệp đính kèm</a>
                         {% endif %}
                     {% else if e.entry_type == "CALL" %}
                         {% if e.call_event.as_deref() == Some("MISSED_CALL_BLOCKING") %}
-                        <div class="journal-body" style="color:var(--color-danger);">&#128683; Blocked call attempt ({{ e.call_type.as_deref().unwrap_or("call") }})</div>
+                        <div class="journal-body" style="color:var(--color-danger);">&#128683; Cuộc gọi bị chặn ({{ e.call_type.as_deref().unwrap_or("cuộc gọi") }})</div>
                         {% else %}
-                        <div class="journal-body">&#128222; {{ e.call_type.as_deref().unwrap_or("Call") }} &mdash; {{ e.call_event.as_deref().unwrap_or("") }}</div>
+                        <div class="journal-body">&#128222; {{ e.call_type.as_deref().unwrap_or("Cuộc gọi") }} &mdash; {{ e.call_event.as_deref().unwrap_or("") }}</div>
                         {% endif %}
                     {% endif %}
                     <div class="journal-timestamp" data-ts-ms="{{ e.occurred_at }}"></div>
@@ -75,7 +75,7 @@
 document.querySelectorAll("[data-ts-ms]").forEach(function (el) {
     var ms = parseInt(el.getAttribute("data-ts-ms"), 10);
     if (!isNaN(ms)) {
-        el.textContent = new Date(ms).toLocaleString();
+        el.textContent = new Date(ms).toLocaleString('vi-VN');
     }
 });
 </script>

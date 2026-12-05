@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -9,17 +9,17 @@
     <div class="page-header">
         <h1>{{ device.name }}</h1>
     </div>
-    <p class="subtitle">Browsing history pulled from this device's browser. <a href="/devices/{{ device.id }}">&larr; Back to device</a></p>
+    <p class="subtitle">Lịch sử duyệt web được đồng bộ từ trình duyệt của thiết bị. <a href="/devices/{{ device.id }}">&larr; Quay lại thiết bị</a></p>
 
     <div class="card">
         {% if entries.is_empty() %}
-        <p class="empty-state">Nothing synced yet - either this device isn't running the browser fork, or it hasn't reported in.</p>
+        <p class="empty-state">Chưa có dữ liệu đồng bộ: thiết bị chưa dùng trình duyệt tương thích hoặc chưa gửi dữ liệu.</p>
         {% else %}
         <table>
             <thead>
                 <tr>
-                    <th>Visited</th>
-                    <th>Title</th>
+                    <th>Thời gian truy cập</th>
+                    <th>Tiêu đề</th>
                     <th>URL</th>
                 </tr>
             </thead>
@@ -40,7 +40,7 @@
 document.querySelectorAll("[data-ts-ms]").forEach(function (el) {
     var ms = parseInt(el.getAttribute("data-ts-ms"), 10);
     if (!isNaN(ms)) {
-        el.textContent = new Date(ms).toLocaleString();
+        el.textContent = new Date(ms).toLocaleString('vi-VN');
     }
 });
 </script>

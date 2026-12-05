@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,25 +7,25 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Apps</h1>
-        <a href="/apps/tracked/new" class="button-small">Add an app</a>
-        <a href="/apps/play/new" class="button-small button-secondary">Add from Google Play</a>
+        <h1>Ứng dụng</h1>
+        <a href="/apps/tracked/new" class="button-small">Thêm ứng dụng</a>
+        <a href="/apps/play/new" class="button-small button-secondary">Thêm từ Google Play</a>
     </div>
 
     {% if review_count > 0 %}
-    <div class="error">{{ review_count }} app{% if review_count > 1 %}s have releases{% else %} has a release{% endif %} waiting for your review.</div>
+    <div class="error">{{ review_count }} ứng dụng có bản phát hành đang chờ bạn xem xét.</div>
     {% endif %}
 
     {% if tracked.is_empty() %}
-    <p class="empty-state">No apps yet. Add one to get started.</p>
+    <p class="empty-state">Chưa có ứng dụng. Hãy thêm ứng dụng để bắt đầu.</p>
     {% else %}
     <div class="device-list">
         {% for app in tracked %}
         <a class="device-card" href="/apps/tracked/{{ app.id }}">
-            <span class="device-name">{{ app.name }}{% if app.is_launcher %} &middot; Launcher{% endif %}</span>
+            <span class="device-name">{{ app.name }}{% if app.is_launcher %} &middot; Màn hình chính{% endif %}</span>
             <span class="device-status">
                 {% if app.needs_review() %}
-                <strong>Needs your review</strong> &middot;
+                <strong>Cần bạn xem xét</strong> &middot;
                 {% else if app.has_pending() %}
                 Update waiting &middot;
                 {% endif %}
