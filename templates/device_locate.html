@@ -66,15 +66,15 @@
             <tbody>
             {% for c in commands %}
             <tr>
-                <td>{{ c.command }}</td>
+                <td>{% if c.command == "ring" %}Đổ chuông{% else if c.command == "stop_ring" %}Dừng chuông{% else if c.command == "lock" %}Khóa{% else if c.command == "wipe" %}Xóa dữ liệu{% else %}{{ c.command }}{% endif %}</td>
                 <td>{{ c.requested_at }}</td>
                 <td>
                     {% if let Some(result) = c.result %}
-                    Done ({{ result }})
+                    Hoàn tất ({{ result }})
                     {% else if let Some(delivered) = c.delivered_at %}
-                    Delivered {{ delivered }}, waiting for confirmation
+                    Đã gửi {{ delivered }}, đang chờ xác nhận
                     {% else %}
-                    Waiting for device to check in
+                    Đang chờ thiết bị kết nối
                     {% endif %}
                 </td>
             </tr>
@@ -113,7 +113,7 @@
                 var last = points[points.length - 1];
                 L.marker([last.latitude, last.longitude])
                     .addTo(map)
-                    .bindPopup('Last seen ' + last.captured_at)
+                    .bindPopup('Kết nối lần cuối: ' + last.captured_at)
                     .openPopup();
                 map.fitBounds(latlngs, { maxZoom: 16, padding: [30, 30] });
             })

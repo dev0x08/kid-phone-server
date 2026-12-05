@@ -132,14 +132,14 @@ impl BackupScheduleConfig {
             None => "giữ tất cả (không tự động xóa)".to_string(),
         };
         let external = if self.external_copy_enabled {
-            "on"
+            "bật"
         } else {
-            "off"
+            "tắt"
         };
         let mirror = if self.continuous_mirror_enabled {
-            "on"
+            "bật"
         } else {
-            "off"
+            "tắt"
         };
         format!(
             "Sao lưu {when}, {retention}. Sao chép sang ổ ngoài: {external}. Sao chép liên tục: {mirror}."
@@ -149,14 +149,14 @@ impl BackupScheduleConfig {
 
 pub(crate) fn day_of_week_name(day_of_week: &str) -> &'static str {
     match day_of_week {
-        "0" => "Sunday",
-        "1" => "Monday",
-        "2" => "Tuesday",
-        "3" => "Wednesday",
-        "4" => "Thursday",
-        "5" => "Friday",
-        "6" => "Saturday",
-        _ => "Sunday",
+        "0" => "Chủ nhật",
+        "1" => "Thứ hai",
+        "2" => "Thứ ba",
+        "3" => "Thứ tư",
+        "4" => "Thứ năm",
+        "5" => "Thứ sáu",
+        "6" => "Thứ bảy",
+        _ => "Chủ nhật",
     }
 }
 
@@ -924,8 +924,7 @@ pub async fn upload_backup(mut multipart: axum::extract::Multipart) -> impl Into
         return render_backups(
             None,
             Some(
-                "That doesn't look like a Kids Device MDM backup (couldn't find \
-                 kidphone.db inside the zip)."
+                "Đây không phải bản sao lưu hợp lệ (không tìm thấy kidphone.db bên trong tệp ZIP)."
                     .to_string(),
             ),
         )

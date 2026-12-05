@@ -269,7 +269,7 @@ fn parse_addr(text: &str) -> Result<Option<SocketAddr>, String> {
         return Ok(None);
     }
     text.parse().map(Some).map_err(|_| {
-        format!("\"{text}\" isn't an address like 192.168.0.63:37899 - copy it exactly as the phone shows it.")
+        format!("\"{text}\" không phải địa chỉ theo dạng 192.168.0.63:37899 - hãy sao chép đúng địa chỉ điện thoại hiển thị.")
     })
 }
 
@@ -423,7 +423,7 @@ async fn run_steps(
         tokio::time::sleep(Duration::from_secs(2)).await;
     }
     Ok(Some(
-        "Setup finished, but the phone hasn't checked in yet. It may still be connecting - give it a minute and refresh this device's page. If it stays \"Not enrolled\", check the server address and Tailscale key under Settings → Provisioning.".into(),
+        "Đã thiết lập xong nhưng điện thoại chưa kết nối. Có thể điện thoại vẫn đang kết nối; hãy tải lại trang thiết bị sau một phút. Nếu vẫn chưa đăng ký, kiểm tra địa chỉ máy chủ và khóa Tailscale trong Cài đặt → Thiết lập thiết bị.".into(),
     ))
 }
 
@@ -455,7 +455,7 @@ fn pair_and_locate(job: &SetupJob, key: &AdbKey, with: PairWith) -> Result<Socke
                     None => {
                         job.step("Đang tìm màn hình ghép nối của điện thoại trên mạng…");
                         discover::wait_for(PAIRING_SERVICE, |_| true, FIND_PAIRING_WAIT, &job.cancelled)?
-                            .ok_or("Couldn't find the phone's pairing screen on the network. Keep \"Pair device with pairing code\" open on the phone and type the IP address & Port it shows, too.")?
+                            .ok_or("Không tìm thấy màn hình ghép nối trên mạng. Giữ màn hình \"Ghép nối thiết bị bằng mã\" mở trên điện thoại và nhập địa chỉ IP cùng cổng đang hiển thị.")?
                             .addr
                     }
                 };
@@ -478,7 +478,7 @@ fn pair_and_locate(job: &SetupJob, key: &AdbKey, with: PairWith) -> Result<Socke
         tracing::info!("phone setup: {} is debuggable at {}", f.instance, f.addr);
     }
     found.map(|f| f.addr).ok_or_else(|| {
-        "Paired, but couldn't find the phone's debugging port on the network. Under \"Use a pairing code instead\", leave the code empty, type the IP address & Port shown at the top of the phone's Wireless debugging screen, and press Start.".into()
+        "Đã ghép nối nhưng không tìm thấy cổng gỡ lỗi trên mạng. Trong mục dùng mã ghép nối, để trống mã, nhập địa chỉ IP và cổng phía trên màn hình Gỡ lỗi không dây rồi nhấn Bắt đầu.".into()
     })
 }
 
@@ -567,7 +567,7 @@ fn configure_phone(
         .map(|m| m.len() / 1_000_000)
         .unwrap_or(0);
     job.step(format!(
-        "Installing Kids Launcher ({size_mb} MB)… If the phone asks \"Send app for a security check?\", tap Don't send."
+        "Đang cài Kids Launcher ({size_mb} MB)… Hãy kiểm tra thông báo trên điện thoại và chỉ tiếp tục nếu tin cậy ứng dụng."
     ));
     // Google Play Protect stops an adb install of an app it doesn't know with a "Send app for a
     // security check?" dialog and waits for an answer (seen on the onn tablet, Android 16).

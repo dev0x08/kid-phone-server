@@ -63,14 +63,14 @@ async fn fetch_latest_release(
     let url = format!("https://api.github.com/repos/{github_repo}/releases");
     let response = client.get(&url).send().await.map_err(|e| e.to_string())?;
     if !response.status().is_success() {
-        return Err(format!("GitHub API returned {}", response.status()));
+        return Err(format!("API GitHub trả về {}", response.status()));
     }
     let releases: Vec<GithubRelease> = response.json().await.map_err(|e| e.to_string())?;
 
     releases
         .into_iter()
         .find(|r| !r.draft && (include_prereleases || !r.prerelease))
-        .ok_or_else(|| "no matching release found".to_string())
+        .ok_or_else(|| "không tìm thấy bản phát hành phù hợp".to_string())
 }
 
 fn pick_asset<'a>(
@@ -361,7 +361,7 @@ async fn publish_pending(state: &AppState, app: &TrackedApp) -> Result<(), Strin
         splits: app.pending_splits(),
         apk: app
             .pending_apk()
-            .ok_or_else(|| "APK couldn't be read".to_string()),
+            .ok_or_else(|| "không thể đọc APK".to_string()),
     };
     publish(state, app, release).await
 }
@@ -459,7 +459,7 @@ async fn sync_github_app(state: &AppState, app: &TrackedApp) -> Result<(), Strin
         .ok();
 
     let asset = pick_asset(&release, app.asset_pattern.as_deref())
-        .ok_or_else(|| "no matching .apk asset in the latest release".to_string())?;
+        .ok_or_else(|| "không tìm thấy tệp .apk phù hợp trong bản phát hành mới nhất".to_string())?;
 
     // Compared as a (tag, asset id) pair, not just the tag - a rolling tag (e.g. this project's
     // own "pre-release") never changes name between pushes, but GitHub gives the replaced asset a
@@ -817,8 +817,7 @@ async fn verify_release_files(base: &str, splits: &[ReleaseSplit]) -> Result<(),
             .map_err(|e| e.to_string())?;
         checked.map_err(|why| {
             format!(
-                "Downloaded piece {} of {count} isn't a complete APK ({why}). It's downloaded again \
-                 on the next check.",
+                "Phần tải xuống {}/{count} không phải APK hoàn chỉnh ({why}). Sẽ tải lại ở lần kiểm tra tiếp theo.",
                 index + 1
             )
         })?;
@@ -863,7 +862,7 @@ async fn download_to_file(url: &str, path: &str, app_id: i64, stage: &str) -> Re
         .send()
         .await
         .and_then(|r| r.error_for_status())
-        .map_err(|e| format!("download failed: {e}"))?;
+        .map_err(|e| format!("tải xuống thất bại: {e}"))?;
     let total = response.content_length().filter(|&n| n > 0);
     set_progress(app_id, stage, total.map(|_| 0));
     let started = std::time::Instant::now();
@@ -878,7 +877,7 @@ async fn download_to_file(url: &str, path: &str, app_id: i64, stage: &str) -> Re
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|e| format!("download failed: {e}"))?
+        .map_err(|e| format!("tải xuống thất bại: {e}"))?
     {
         file.write_all(&chunk).await.map_err(|e| e.to_string())?;
         hasher.update(&chunk);

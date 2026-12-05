@@ -200,7 +200,7 @@ fn render(template: MessengerTemplate) -> Response {
             tracing::error!("messenger page failed to render: {e}");
             (
                 axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                "Page failed to render",
+                "Không thể hiển thị trang",
             )
                 .into_response()
         }

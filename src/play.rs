@@ -183,8 +183,7 @@ pub async fn sign_in(state: &AppState, email: &str, oauth_token: &str) -> Result
             .await
             .map_err(|e| {
                 format!(
-                    "Google didn't accept the sign-in code ({}). Codes only work once - sign \
-                     in again for a new one.",
+                    "Google không chấp nhận mã đăng nhập ({}). Mã chỉ dùng một lần - hãy đăng nhập lại để lấy mã mới.",
                     describe(&e)
                 )
             })?;
@@ -275,16 +274,14 @@ pub async fn lookup(state: &AppState, package_name: &str) -> Result<PlayApp, Str
         // Google also answers an empty response when it rejects the sign-in, so say so.
         .ok_or_else(|| {
             format!(
-                "Google Play returned nothing for {package_name}: it isn't on Google Play, isn't \
-                 available in this country, or the server's Google sign-in stopped working \
-                 (press Test on Settings → Google Play)."
+                "Google Play không trả về kết quả cho {package_name}: ứng dụng không có trên Google Play, không khả dụng tại quốc gia này hoặc phiên đăng nhập máy chủ đã hết hiệu lực (nhấn Kiểm tra trong Cài đặt → Google Play)."
             )
         })?;
     let app = item
         .details
         .as_ref()
         .and_then(|d| d.app_details.as_ref())
-        .ok_or_else(|| format!("{package_name} isn't an Android app on Google Play."))?;
+        .ok_or_else(|| format!("{package_name} không phải ứng dụng Android trên Google Play."))?;
     let version_code = app
         .version_code
         .ok_or_else(|| format!("Google Play không có phiên bản có thể cài đặt của {package_name}."))?;
@@ -375,7 +372,7 @@ pub async fn files(
     };
     let (main_url, splits, additional, _dex_metadata) = info;
     Ok(PlayFiles {
-        main_url: main_url.ok_or("Google Play didn't provide a download link")?,
+        main_url: main_url.ok_or("Google Play không cung cấp liên kết tải xuống")?,
         splits: splits
             .into_iter()
             .filter_map(|(name, url)| Some((name?, url?)))
