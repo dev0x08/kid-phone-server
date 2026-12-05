@@ -167,7 +167,7 @@
         <form method="post" action="/apps/tracked/{{ app.id }}/enabled">
             <label class="checkbox-row">
                 <input type="checkbox" name="enabled" value="on" {% if app.enabled %}checked{% endif %} onchange="this.form.submit()">
-                Enabled - {% if app.source_type == "github" || app.source_type == "play" %}checked automatically every hour{% else %}gửi tới thiết bị khi đồng bộ{% endif %}
+                Đã bật - {% if app.source_type == "github" || app.source_type == "play" %}tự kiểm tra mỗi giờ{% else %}gửi tới thiết bị khi đồng bộ{% endif %}
             </label>
         </form>
     </div>

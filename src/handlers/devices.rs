@@ -1097,7 +1097,7 @@ mod install_failure_tests {
         let text = install_failure_text(
             "INSTALL_FAILED_OLDER_SDK: Requires newer sdk version #35 (current version is #34)",
         );
-        assert!(text.starts_with("needs a newer Android version"));
+        assert!(text.starts_with("yêu cầu phiên bản Android mới hơn"));
         assert!(text.contains("current version is #34"));
         assert_eq!(install_failure_text("something new"), "something new");
     }

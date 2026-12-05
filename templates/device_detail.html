@@ -137,7 +137,7 @@
             {% if app.is_launcher %}
             <label class="checkbox-row">
                 <input type="checkbox" checked disabled>
-                {{ app.label }} (launcher - always installed)
+                {{ app.label }} (launcher - luôn được cài đặt)
                 <span class="app-status">{{ app.status_label }}</span>
             </label>
             {% else %}
@@ -170,22 +170,22 @@
         <p class="subtitle">Các điều khiển này xuất hiện khi trẻ vuốt sang trái từ màn hình chính. Đây là cách sử dụng điều khiển thay cho bảng Cài đặt nhanh của Android, vì bảng đó không thể được kiểm soát hoàn toàn và ứng dụng bên thứ ba có thể thêm ô điều khiển riêng.</p>
         <label class="checkbox-row">
             <input type="checkbox" name="quick_control_wifi" value="on" {% if quick_control_wifi %}checked{% endif %}>
-            WiFi on/off
+            Bật/tắt Wi-Fi
         </label>
         <label class="checkbox-row">
             <input type="checkbox" name="quick_control_bluetooth" value="on" {% if quick_control_bluetooth %}checked{% endif %}>
-            Bluetooth on/off
+            Bật/tắt Bluetooth
         </label>
         <label class="checkbox-row">
             <input type="checkbox" name="quick_control_brightness" value="on" {% if quick_control_brightness %}checked{% endif %}>
-            Screen brightness
+            Độ sáng màn hình
         </label>
 
         <h2>Lọc quảng cáo và nội dung (VPN)</h2>
         <p class="subtitle">Launcher chạy VPN cục bộ để lọc quảng cáo và nội dung (xem <a href="/dns">DNS/Bộ lọc</a> để biết danh sách chặn và nội dung đã chặn). Tắt tùy chọn này sẽ dừng lọc trên thiết bị; đồng bộ vẫn hoạt động bình thường. Trẻ không thể tự tắt tùy chọn này trên thiết bị.</p>
         <label class="checkbox-row">
             <input type="checkbox" name="vpn_filter_enabled" value="on" {% if vpn_filter_enabled %}checked{% endif %}>
-            Enable ad/content filtering on this device
+            Bật lọc quảng cáo và nội dung trên thiết bị này
         </label>
 
         <h2>PIN dự phòng ngoại tuyến</h2>
@@ -203,7 +203,7 @@
         {% if pin_configured %}
         <label class="checkbox-row">
             <input type="checkbox" name="clear_pin" value="on">
-            Remove the PIN instead (no offline override will be possible)
+            Xóa PIN (sẽ không thể sử dụng mã dự phòng ngoại tuyến)
         </label>
         {% endif %}
 
@@ -236,7 +236,7 @@
         <form method="post" action="/devices/{{ device.id }}/allow-debugging">
             <label class="checkbox-row">
                 <input type="checkbox" name="allow" {% if allow_debugging %}checked{% endif %} onchange="this.form.submit()">
-                Allow debugging on this phone
+                Cho phép gỡ lỗi trên điện thoại này
             </label>
         </form>
         <p class="subtitle">Điện thoại đã khôi phục cài đặt gốc? <a href="/devices/{{ device.id }}/setup">Thiết lập lại qua Wi-Fi</a>.</p>

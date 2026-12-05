@@ -541,11 +541,11 @@ mod tests {
 
     #[test]
     fn labels() {
-        assert_eq!(duration_label(45), "45 min");
-        assert_eq!(duration_label(60), "1 h");
-        assert_eq!(duration_label(90), "1 h 30 min");
-        assert_eq!(clock_label(0), "12:00 AM");
-        assert_eq!(clock_label(15 * 60 + 5), "3:05 PM");
+        assert_eq!(duration_label(45), "45 phút");
+        assert_eq!(duration_label(60), "1 giờ");
+        assert_eq!(duration_label(90), "1 giờ 30 phút");
+        assert_eq!(clock_label(0), "00:00");
+        assert_eq!(clock_label(15 * 60 + 5), "15:05");
         assert_eq!(hours_label(Some(60), Some(60)), None);
         assert_eq!(hours_label(None, Some(60)), None);
     }

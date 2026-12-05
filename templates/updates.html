@@ -137,7 +137,7 @@
             {% if auto.enabled %}
             <p class="subtitle">Box tự cài bản cập nhật hệ thống và Tailscale vào ban đêm (2&ndash;5 giờ sáng{% if let Some(tz) = auto.timezone %}, giờ {{ tz }}{% endif %}), khởi động lại nếu cần. Bản cập nhật ứng dụng chờ bạn duyệt tại đây.</p>
             {% else %}
-            <p class="subtitle">Cập nhật tự động are turned off on the Box: install updates from this page.</p>
+            <p class="subtitle">Cập nhật tự động trên Box đã tắt; hãy cài cập nhật từ trang này.</p>
             {% endif %}
             {% if auto.testing %}
             <p class="subtitle">Box này nhận <strong>bản thử nghiệm</strong> sớm.</p>
@@ -146,7 +146,7 @@
         {% if let Some(last) = s.last_night %}
             <p class="subtitle">Lần chạy đêm qua ({{ last.date }}): {{ last.summary }}</p>
         {% endif %}
-        <p class="hint">Change this, the time zone, or bản thử nghiệm on the Box's own page: <a href="/_system/">/_system/</a> (có mật khẩu riêng).</p>
+        <p class="hint">Thay đổi tùy chọn này, múi giờ hoặc bản thử nghiệm trên trang riêng của Box: <a href="/_system/">/_system/</a> (có mật khẩu riêng).</p>
     </div>
 
     <div class="card">
