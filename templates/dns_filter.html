@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,13 +7,13 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>DNS/Filters</h1>
+        <h1>DNS/Bộ lọc</h1>
     </div>
-    <p class="subtitle">Blocking now happens on-device (each kid's launcher runs its own local filter) - this page manages the shared blocklists/custom domains it uses. Turn filtering on/off for a specific kid from their device page. <a href="/dns/log">See what's been blocked &rarr;</a></p>
+    <p class="subtitle">Việc chặn diễn ra ngay trên thiết bị (launcher của mỗi trẻ chạy bộ lọc riêng). Trang này quản lý danh sách chặn và tên miền tùy chỉnh dùng chung. Bật hoặc tắt bộ lọc cho từng trẻ tại trang thiết bị. <a href="/dns/log">Xem nội dung đã chặn &rarr;</a></p>
 
     <div class="card">
-        <h2>Upstream resolver</h2>
-        <p class="subtitle">Where non-blocked queries get forwarded, encrypted (DNS-over-TLS).</p>
+        <h2>Máy chủ phân giải DNS</h2>
+        <p class="subtitle">Nơi chuyển tiếp các truy vấn không bị chặn, có mã hóa (DNS-over-TLS).</p>
         <form method="post" action="/dns/upstream">
             <select name="upstream" onchange="this.form.submit()" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text);">
                 <option value="cloudflare" {% if settings.upstream == "cloudflare" %}selected{% endif %}>Cloudflare (1.1.1.1)</option>
@@ -23,7 +23,7 @@
     </div>
 
     <div class="card">
-        <h2>Blocklists</h2>
+        <h2>Danh sách chặn</h2>
         {% for list in blocklists %}
         <form method="post" action="/dns/blocklists/{{ list.id }}/toggle" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
             <label class="checkbox-row" style="flex:1;">
@@ -34,69 +34,69 @@
         {% endfor %}
 
         <details style="margin-top:16px;">
-            <summary style="cursor:pointer;">Add a custom blocklist URL&hellip;</summary>
+            <summary style="cursor:pointer;">Thêm URL danh sách chặn tùy chỉnh&hellip;</summary>
             <form method="post" action="/dns/blocklists/new" style="margin-top:12px;">
-                <label for="bl_name">Name</label>
-                <input type="text" id="bl_name" name="name" placeholder="e.g. My custom list" required>
-                <label for="bl_url">URL (hosts-file format)</label>
+                <label for="bl_name">Tên</label>
+                <input type="text" id="bl_name" name="name" placeholder="Ví dụ: Danh sách của tôi" required>
+                <label for="bl_url">URL (định dạng tệp hosts)</label>
                 <input type="text" id="bl_url" name="url" placeholder="https://..." required>
-                <button type="submit" class="button-small">Add</button>
+                <button type="submit" class="button-small">Thêm</button>
             </form>
         </details>
     </div>
 
     <div class="card">
-        <h2>Custom blocked domains</h2>
+        <h2>Tên miền chặn tùy chỉnh</h2>
         {% if blocked_domains.is_empty() %}
-        <p class="subtitle">None yet.</p>
+        <p class="subtitle">Chưa có.</p>
         {% else %}
         {% for d in blocked_domains %}
         <div class="checkbox-row" style="display:flex; align-items:center; justify-content:space-between;">
             <span>{{ d.domain }}</span>
             <form method="post" action="/dns/domains/{{ d.id }}/delete">
-                <button type="submit" class="button-small button-danger">Remove</button>
+                <button type="submit" class="button-small button-danger">Xóa</button>
             </form>
         </div>
         {% endfor %}
         {% endif %}
         <form method="post" action="/dns/domains/new" style="margin-top:12px;">
             <input type="hidden" name="list_type" value="block">
-            <input type="text" name="domain" placeholder="e.g. example.com" required>
-            <button type="submit" class="button-small">Block domain</button>
+            <input type="text" name="domain" placeholder="Ví dụ: example.com" required>
+            <button type="submit" class="button-small">Chặn tên miền</button>
         </form>
     </div>
 
     <div class="card">
-        <h2>Custom allowed domains</h2>
-        <p class="subtitle">Always let through, even if it's on an enabled blocklist.</p>
+        <h2>Tên miền được phép tùy chỉnh</h2>
+        <p class="subtitle">Luôn cho phép truy cập, kể cả khi có trong danh sách chặn đang bật.</p>
         {% if allowed_domains.is_empty() %}
-        <p class="subtitle">None yet.</p>
+        <p class="subtitle">Chưa có.</p>
         {% else %}
         {% for d in allowed_domains %}
         <div class="checkbox-row" style="display:flex; align-items:center; justify-content:space-between;">
             <span>{{ d.domain }}</span>
             <form method="post" action="/dns/domains/{{ d.id }}/delete">
-                <button type="submit" class="button-small button-danger">Remove</button>
+                <button type="submit" class="button-small button-danger">Xóa</button>
             </form>
         </div>
         {% endfor %}
         {% endif %}
         <form method="post" action="/dns/domains/new" style="margin-top:12px;">
             <input type="hidden" name="list_type" value="allow">
-            <input type="text" name="domain" placeholder="e.g. example.com" required>
-            <button type="submit" class="button-small">Allow domain</button>
+            <input type="text" name="domain" placeholder="Ví dụ: example.com" required>
+            <button type="submit" class="button-small">Cho phép tên miền</button>
         </form>
     </div>
 
     <div class="card">
-        <h2>Per-device overrides</h2>
-        <p class="subtitle">Turn a feed off for just one kid, or block/allow specific domains only on their device. Everything above is the site-wide default.</p>
+        <h2>Cấu hình riêng từng thiết bị</h2>
+        <p class="subtitle">Tắt một nguồn danh sách cho riêng một trẻ hoặc chặn/cho phép tên miền chỉ trên thiết bị đó. Các cài đặt phía trên là mặc định chung.</p>
         {% if devices.is_empty() %}
-        <p class="empty-state">No devices yet.</p>
+        <p class="empty-state">Chưa có thiết bị.</p>
         {% else %}
-        <label for="device_select">Device</label>
+        <label for="device_select">Thiết bị</label>
         <select id="device_select" onchange="if (this.value) location.href='/dns?device=' + this.value; else location.href='/dns';" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text);">
-            <option value="">Choose a device&hellip;</option>
+            <option value="">Chọn thiết bị&hellip;</option>
             {% for d in devices %}
             <option value="{{ d.id }}" {% if d.id == selected_id %}selected{% endif %}>{{ d.name }}</option>
             {% endfor %}
@@ -104,34 +104,34 @@
 
         {% if let Some(device) = selected %}
         <div style="margin-top:16px;">
-            <h3 style="margin-bottom:8px;">Blocklists for {{ device.name }}</h3>
+            <h3 style="margin-bottom:8px;">Danh sách chặn của {{ device.name }}</h3>
             {% for row in device_blocklist_rows %}
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
                 <form method="post" action="/dns/devices/{{ device.id }}/blocklists/{{ row.blocklist.id }}/override" style="flex:1;">
                     <label class="checkbox-row">
                         <input type="checkbox" name="enabled" value="on" {% if row.effective_enabled %}checked{% endif %} onchange="this.form.submit()">
                         {{ row.blocklist.name }}
-                        {% if row.is_override %}<span class="subtitle">(overridden)</span>{% endif %}
+                        {% if row.is_override %}<span class="subtitle">(đã tùy chỉnh)</span>{% endif %}
                     </label>
                 </form>
                 {% if row.is_override %}
                 <form method="post" action="/dns/devices/{{ device.id }}/blocklists/{{ row.blocklist.id }}/override">
                     <input type="hidden" name="clear" value="1">
-                    <button type="submit" class="button-small button-secondary">Use default</button>
+                    <button type="submit" class="button-small button-secondary">Dùng mặc định</button>
                 </form>
                 {% endif %}
             </div>
             {% endfor %}
 
-            <h3 style="margin:16px 0 8px;">Blocked just on {{ device.name }}</h3>
+            <h3 style="margin:16px 0 8px;">Chỉ chặn trên {{ device.name }}</h3>
             {% if device_blocked_domains.is_empty() %}
-            <p class="subtitle">None yet.</p>
+            <p class="subtitle">Chưa có.</p>
             {% else %}
             {% for d in device_blocked_domains %}
             <div class="checkbox-row" style="display:flex; align-items:center; justify-content:space-between;">
                 <span>{{ d.domain }}</span>
                 <form method="post" action="/dns/domains/{{ d.id }}/delete">
-                    <button type="submit" class="button-small button-danger">Remove</button>
+                    <button type="submit" class="button-small button-danger">Xóa</button>
                 </form>
             </div>
             {% endfor %}
@@ -139,19 +139,19 @@
             <form method="post" action="/dns/domains/new" style="margin-top:12px;">
                 <input type="hidden" name="list_type" value="block">
                 <input type="hidden" name="device_id" value="{{ device.id }}">
-                <input type="text" name="domain" placeholder="e.g. example.com" required>
-                <button type="submit" class="button-small">Block domain on this device</button>
+                <input type="text" name="domain" placeholder="Ví dụ: example.com" required>
+                <button type="submit" class="button-small">Chặn tên miền trên thiết bị này</button>
             </form>
 
-            <h3 style="margin:16px 0 8px;">Allowed just on {{ device.name }}</h3>
+            <h3 style="margin:16px 0 8px;">Chỉ cho phép trên {{ device.name }}</h3>
             {% if device_allowed_domains.is_empty() %}
-            <p class="subtitle">None yet.</p>
+            <p class="subtitle">Chưa có.</p>
             {% else %}
             {% for d in device_allowed_domains %}
             <div class="checkbox-row" style="display:flex; align-items:center; justify-content:space-between;">
                 <span>{{ d.domain }}</span>
                 <form method="post" action="/dns/domains/{{ d.id }}/delete">
-                    <button type="submit" class="button-small button-danger">Remove</button>
+                    <button type="submit" class="button-small button-danger">Xóa</button>
                 </form>
             </div>
             {% endfor %}
@@ -159,11 +159,11 @@
             <form method="post" action="/dns/domains/new" style="margin-top:12px;">
                 <input type="hidden" name="list_type" value="allow">
                 <input type="hidden" name="device_id" value="{{ device.id }}">
-                <input type="text" name="domain" placeholder="e.g. example.com" required>
-                <button type="submit" class="button-small">Allow domain on this device</button>
+                <input type="text" name="domain" placeholder="Ví dụ: example.com" required>
+                <button type="submit" class="button-small">Cho phép tên miền trên thiết bị này</button>
             </form>
 
-            <p style="margin-top:16px;"><a href="/dns/log?device={{ device.id }}">See what's been blocked on {{ device.name }} &rarr;</a></p>
+            <p style="margin-top:16px;"><a href="/dns/log?device={{ device.id }}">Xem nội dung đã chặn trên {{ device.name }} &rarr;</a></p>
         </div>
         {% endif %}
         {% endif %}

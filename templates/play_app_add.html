@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
 <body>
 {% include "partials/app_header.html" %}
 <main class="container container-narrow">
-    <h1>Add from Google Play</h1>
+    <h1>Thêm từ Google Play</h1>
     {% if !signed_in %}
     <div class="card">
-        <p>The server isn't signed in to Google Play yet.</p>
-        <a href="/settings/google-play" class="button-small">Set up Google Play</a>
+        <p>Máy chủ chưa đăng nhập Google Play.</p>
+        <a href="/settings/google-play" class="button-small">Thiết lập Google Play</a>
     </div>
     {% else %}
-    <p class="subtitle">Open the app on <a href="https://play.google.com/store/apps" target="_blank" rel="noopener">play.google.com</a>, copy the address from your browser, and paste it here - or type the app's package name.</p>
+    <p class="subtitle">Mở ứng dụng trên <a href="https://play.google.com/store/apps" target="_blank" rel="noopener">play.google.com</a>, sao chép địa chỉ từ trình duyệt và dán vào đây hoặc nhập tên package của ứng dụng.</p>
     <form method="get" action="/apps/play/new" class="inline-controls">
-        <input type="text" name="q" value="{{ query }}" placeholder="https://play.google.com/store/apps/details?id=..." aria-label="Google Play link or package name" style="flex:1; min-width:14em;" required autofocus>
-        <button type="submit" class="button-small" data-busy="Looking up…">Look up</button>
+        <input type="text" name="q" value="{{ query }}" placeholder="https://play.google.com/store/apps/details?id=..." aria-label="Liên kết Google Play hoặc tên package" style="flex:1; min-width:14em;" required autofocus>
+        <button type="submit" class="button-small" data-busy="Đang tra cứu…">Tra cứu</button>
     </form>
 
     {% if !error.is_empty() %}
@@ -34,18 +34,18 @@
                 <p class="subtitle" style="margin:0;">{{ app.developer }}</p>
             </div>
         </div>
-        <p class="subtitle">Version {{ app.version_name }}{% if !size_label.is_empty() %} · about {{ size_label }}{% endif %} · <code>{{ app.package_name }}</code></p>
+        <p class="subtitle">Phiên bản {{ app.version_name }}{% if !size_label.is_empty() %} · khoảng {{ size_label }}{% endif %} · <code>{{ app.package_name }}</code></p>
         {% if let Some(id) = existing_id %}
-        <p>Already in your catalog.</p>
-        <a href="/apps/tracked/{{ id }}" class="button-small">Open it</a>
+        <p>Đã có trong danh mục.</p>
+        <a href="/apps/tracked/{{ id }}" class="button-small">Mở ứng dụng</a>
         {% else %}
         <form method="post" action="/apps/play/new">
             <input type="hidden" name="package_name" value="{{ app.package_name }}">
-            <label for="name">Name in your catalog</label>
+            <label for="name">Tên trong danh mục</label>
             <input type="text" id="name" name="name" value="{{ app.title }}" maxlength="80">
-            <button type="submit" data-busy="Adding…">Add to catalog</button>
+            <button type="submit" data-busy="Đang thêm…">Thêm vào danh mục</button>
         </form>
-        <p class="hint">The server downloads it right away and checks for updates every hour. To put it on a phone, tick it in that device's Apps list.</p>
+        <p class="hint">Máy chủ tải ngay và kiểm tra cập nhật mỗi giờ. Để đưa lên điện thoại, chọn ứng dụng trong danh sách ứng dụng của thiết bị.</p>
         {% endif %}
     </div>
     {% endif %}
