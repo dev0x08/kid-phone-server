@@ -36,7 +36,7 @@ async fn render_security_log(state: &AppState, success: Option<String>) -> Html<
 
     Html(
         SecurityTemplate {
-            title: "Security log".to_string(),
+            title: "Nhật ký bảo mật".to_string(),
             events,
             banned_ips,
             success,
@@ -57,5 +57,5 @@ pub async fn unban_ip(State(state): State<AppState>, Path(ip): Path<String>) -> 
         .await
         .ok();
 
-    render_security_log(&state, Some(format!("{ip} was unbanned."))).await
+    render_security_log(&state, Some(format!("Đã bỏ chặn {ip}."))).await
 }

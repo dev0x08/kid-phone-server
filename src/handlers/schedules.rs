@@ -115,7 +115,7 @@ pub async fn show_schedules(
 
     Html(
         SchedulesTemplate {
-            title: "Schedules".to_string(),
+            title: "Lịch sử dụng".to_string(),
             global_weekday_start: minutes_to_time_input(global.weekday_start_minutes),
             global_weekday_end: minutes_to_time_input(global.weekday_end_minutes),
             global_weekend_start: minutes_to_time_input(global.weekend_start_minutes),

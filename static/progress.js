@@ -4,8 +4,8 @@
 //    the APK. The server's reply (the app page, with any error) then replaces this page.
 // 2. The device page's Apps list (data-install-status-url) polls the phone's reported install
 //    progress and updates the status labels in place - "Downloading 45% from Google Play · about
-//    6 min left", then "Installing…" - instead of the page sitting on "Not installed". An app
-//    already on the phone shows "Updating 45%…", then "Installed" again.
+//    6 min left", then "Đang cài đặt…" - instead of the page sitting on "Not installed". An app
+//    already on the phone shows "Updating 45%…", then "Đã cài đặt" again.
 
 function megabytes(bytes) {
     return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0) + " MB";
@@ -13,8 +13,8 @@ function megabytes(bytes) {
 
 function timeLeft(seconds) {
     if (!isFinite(seconds) || seconds <= 0) return "";
-    if (seconds < 60) return "less than a minute left";
-    return "about " + Math.round(seconds / 60) + " min left";
+    if (seconds < 60) return "còn chưa đến một phút";
+    return "còn khoảng " + Math.round(seconds / 60) + " phút";
 }
 
 document.addEventListener("submit", (event) => {
@@ -27,25 +27,25 @@ document.addEventListener("submit", (event) => {
     button.disabled = true;
     status.hidden = false;
     bar.hidden = false;
-    status.textContent = "Starting upload…";
+    status.textContent = "Đang bắt đầu tải lên…";
     const started = Date.now();
     const xhr = new XMLHttpRequest();
     xhr.open("POST", form.action);
     xhr.upload.onprogress = (e) => {
         if (!e.lengthComputable) {
-            status.textContent = "Uploading… " + megabytes(e.loaded);
+            status.textContent = "Đang tải lên… " + megabytes(e.loaded);
             return;
         }
         const percent = Math.floor((e.loaded * 100) / e.total);
         bar.value = percent;
         const elapsed = (Date.now() - started) / 1000;
         const left = e.loaded > 0 && elapsed > 3 ? timeLeft((elapsed * (e.total - e.loaded)) / e.loaded) : "";
-        status.textContent = "Uploading… " + percent + "% (" + megabytes(e.loaded) + " of " +
+        status.textContent = "Đang tải lên… " + percent + "% (" + megabytes(e.loaded) + "/" +
             megabytes(e.total) + ")" + (left ? " · " + left : "");
     };
     xhr.upload.onload = () => {
         bar.removeAttribute("value");
-        status.textContent = "Uploaded - checking the APK on the server…";
+        status.textContent = "Đã tải lên - đang kiểm tra APK trên máy chủ…";
     };
     xhr.onload = () => {
         document.open();
@@ -53,7 +53,7 @@ document.addEventListener("submit", (event) => {
         document.close();
     };
     xhr.onerror = () => {
-        status.textContent = "The upload failed - check the connection and try again.";
+        status.textContent = "Tải lên thất bại - kiểm tra kết nối rồi thử lại.";
         button.disabled = false;
     };
     xhr.send(new FormData(form));
@@ -93,7 +93,7 @@ document.addEventListener("submit", (event) => {
                 const update = label.dataset.update === "true";
                 if (update && entry.percent >= 100) {
                     // The update's downloaded and handed to Android.
-                    if (tracked[id]) label.textContent = "Installed";
+                    if (tracked[id]) label.textContent = "Đã cài đặt";
                     delete tracked[id];
                     label.dataset.installing = "false";
                     return;
@@ -101,14 +101,14 @@ document.addEventListener("submit", (event) => {
                 tracked[id] = true;
                 label.dataset.installing = "true";
                 if (entry.percent >= 100) {
-                    label.textContent = "Installing…";
+                    label.textContent = "Đang cài đặt…";
                     return;
                 }
                 const now = Date.now() / 1000;
                 const seen = firstSeen[id] || (firstSeen[id] = { t: now, p: entry.percent });
                 const gained = entry.percent - seen.p;
                 const left = gained > 0 ? timeLeft(((now - seen.t) * (100 - entry.percent)) / gained) : "";
-                label.textContent = (update ? "Updating " : "Downloading ") + entry.percent + "%" +
+                label.textContent = (update ? "Đang cập nhật " : "Đang tải ") + entry.percent + "%" +
                     (entry.source || "") + (left ? " · " + left : "");
             });
             if (reload) location.reload();

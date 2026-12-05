@@ -21,7 +21,7 @@ struct SettingsHubTemplate {
 pub async fn settings_hub() -> impl IntoResponse {
     Html(
         SettingsHubTemplate {
-            title: "Settings".to_string(),
+            title: "Cài đặt".to_string(),
         }
         .render()
         .unwrap(),
@@ -51,7 +51,7 @@ pub async fn provisioning_settings_form(State(state): State<AppState>) -> impl I
 
     Html(
         ProvisioningSettingsTemplate {
-            title: "Provisioning".to_string(),
+            title: "Thiết lập thiết bị".to_string(),
             settings,
         }
         .render()

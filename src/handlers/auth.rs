@@ -12,8 +12,8 @@ use crate::models::AdminUser;
 use crate::security::{self, CurrentAdmin};
 
 const BANNED_MESSAGE: &str =
-    "Too many failed attempts from your network. Try again in about an hour.";
-const LOCKED_MESSAGE: &str = "This account is temporarily locked after too many failed attempts. Try again in about 15 minutes.";
+    "Có quá nhiều lần thử thất bại từ mạng của bạn. Vui lòng thử lại sau khoảng một giờ.";
+const LOCKED_MESSAGE: &str = "Tài khoản tạm bị khóa do thử sai quá nhiều lần. Vui lòng thử lại sau khoảng 15 phút.";
 
 #[derive(Template)]
 #[template(path = "login.html")]
@@ -25,7 +25,7 @@ struct LoginTemplate {
 pub async fn login_form() -> impl IntoResponse {
     Html(
         LoginTemplate {
-            title: "Sign in".to_string(),
+            title: "Đăng nhập".to_string(),
             error: None,
         }
         .render()
@@ -53,7 +53,7 @@ pub async fn login(
             StatusCode::TOO_MANY_REQUESTS,
             Html(
                 LoginTemplate {
-                    title: "Sign in".to_string(),
+                    title: "Đăng nhập".to_string(),
                     error: Some(BANNED_MESSAGE.to_string()),
                 }
                 .render()
@@ -83,7 +83,7 @@ pub async fn login(
             security::check_and_ban_ip_if_needed(&state.db, &ip).await;
             return Html(
                 LoginTemplate {
-                    title: "Sign in".to_string(),
+                    title: "Đăng nhập".to_string(),
                     error: Some(LOCKED_MESSAGE.to_string()),
                 }
                 .render()
@@ -114,8 +114,8 @@ pub async fn login(
 
         return Html(
             LoginTemplate {
-                title: "Sign in".to_string(),
-                error: Some("Incorrect username or password.".to_string()),
+                title: "Đăng nhập".to_string(),
+                error: Some("Tên đăng nhập hoặc mật khẩu không đúng.".to_string()),
             }
             .render()
             .unwrap(),
@@ -163,7 +163,7 @@ pub async fn verify_2fa_form(session: Session) -> impl IntoResponse {
     }
     Html(
         Verify2faTemplate {
-            title: "Verify your code".to_string(),
+            title: "Xác minh mã".to_string(),
             error: None,
         }
         .render()
@@ -191,7 +191,7 @@ pub async fn verify_2fa(
             StatusCode::TOO_MANY_REQUESTS,
             Html(
                 Verify2faTemplate {
-                    title: "Verify your code".to_string(),
+                    title: "Xác minh mã".to_string(),
                     error: Some(BANNED_MESSAGE.to_string()),
                 }
                 .render()
@@ -221,7 +221,7 @@ pub async fn verify_2fa(
         session.flush().await.ok();
         return Html(
             LoginTemplate {
-                title: "Sign in".to_string(),
+                title: "Đăng nhập".to_string(),
                 error: Some(LOCKED_MESSAGE.to_string()),
             }
             .render()
@@ -254,8 +254,8 @@ pub async fn verify_2fa(
 
         return Html(
             Verify2faTemplate {
-                title: "Verify your code".to_string(),
-                error: Some("That code didn't match. Try again.".to_string()),
+                title: "Xác minh mã".to_string(),
+                error: Some("Mã không đúng. Vui lòng thử lại.".to_string()),
             }
             .render()
             .unwrap(),
@@ -298,7 +298,7 @@ pub async fn change_password_form(
     }
     Html(
         ChangePasswordTemplate {
-            title: "Change password".to_string(),
+            title: "Đổi mật khẩu".to_string(),
             error: None,
         }
         .render()
@@ -322,7 +322,7 @@ pub async fn change_password(
     let render_error = |msg: &str| -> axum::response::Response {
         Html(
             ChangePasswordTemplate {
-                title: "Change password".to_string(),
+                title: "Đổi mật khẩu".to_string(),
                 error: Some(msg.to_string()),
             }
             .render()
@@ -332,13 +332,13 @@ pub async fn change_password(
     };
 
     if !security::verify_password(&form.current_password, &admin.password_hash) {
-        return render_error("Current password is incorrect.");
+        return render_error("Mật khẩu hiện tại không đúng.");
     }
     if form.new_password.len() < security::MIN_PASSWORD_LEN {
-        return render_error("New password must be at least 12 characters.");
+        return render_error("Mật khẩu mới phải có ít nhất 12 ký tự.");
     }
     if form.new_password != form.confirm_password {
-        return render_error("New passwords don't match.");
+        return render_error("Mật khẩu mới không khớp.");
     }
 
     let new_hash = security::hash_password(&form.new_password);
@@ -388,7 +388,7 @@ pub async fn setup_2fa_form(
 
     Html(
         Setup2faTemplate {
-            title: "Set up two-factor login".to_string(),
+            title: "Thiết lập xác thực hai lớp".to_string(),
             qr_base64,
             secret_base32: secret,
             error: None,
@@ -419,10 +419,10 @@ pub async fn setup_2fa_verify(
         let qr_base64 = totp.get_qr_base64().expect("QR generation should not fail");
         return Html(
             Setup2faTemplate {
-                title: "Set up two-factor login".to_string(),
+                title: "Thiết lập xác thực hai lớp".to_string(),
                 qr_base64,
                 secret_base32: secret,
-                error: Some("That code didn't match. Try again.".to_string()),
+                error: Some("Mã không đúng. Vui lòng thử lại.".to_string()),
             }
             .render()
             .unwrap(),
@@ -461,7 +461,7 @@ fn render_account(
 ) -> Html<String> {
     Html(
         AccountTemplate {
-            title: "Account".to_string(),
+            title: "Tài khoản".to_string(),
             username: admin.username.clone(),
             totp_enabled: admin.totp_enabled,
             error,
@@ -493,19 +493,19 @@ pub async fn update_account_password(
     if !security::verify_password(&form.current_password, &admin.password_hash) {
         return render_account(
             &admin,
-            Some("Current password is incorrect.".to_string()),
+            Some("Mật khẩu hiện tại không đúng.".to_string()),
             None,
         );
     }
     if form.new_password.len() < security::MIN_PASSWORD_LEN {
         return render_account(
             &admin,
-            Some("New password must be at least 12 characters.".to_string()),
+            Some("Mật khẩu mới phải có ít nhất 12 ký tự.".to_string()),
             None,
         );
     }
     if form.new_password != form.confirm_password {
-        return render_account(&admin, Some("New passwords don't match.".to_string()), None);
+        return render_account(&admin, Some("Mật khẩu mới không khớp.".to_string()), None);
     }
 
     let new_hash = security::hash_password(&form.new_password);
@@ -525,7 +525,7 @@ pub async fn update_account_password(
     )
     .await;
 
-    render_account(&admin, None, Some("Password changed.".to_string()))
+    render_account(&admin, None, Some("Đã đổi mật khẩu.".to_string()))
 }
 
 /// Clears the stored TOTP secret and drops `totp_enabled`, which sends the

@@ -1,7 +1,7 @@
 {
-    "name": "Kids Device MDM",
-    "short_name": "Kids MDM",
-    "description": "Parental control admin console for the kids' phones",
+    "name": "Quản lý thiết bị trẻ em",
+    "short_name": "Quản lý trẻ em",
+    "description": "Trang quản trị điện thoại của trẻ dành cho phụ huynh",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
