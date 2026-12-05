@@ -79,7 +79,7 @@ pub async fn start_phone_signin(
         return render_settings(
             &state,
             String::new(),
-            "Type the spare Google account's email address first.".to_string(),
+            "Hãy nhập email tài khoản Google phụ trước.".to_string(),
         )
         .await
         .into_response();
@@ -128,7 +128,7 @@ pub async fn manual_signin(
                 Some(&format!("{} (manual code)", form.email.trim())),
             )
             .await;
-            render_settings(&state, "Signed in.".to_string(), String::new()).await
+            render_settings(&state, "Đã đăng nhập.".to_string(), String::new()).await
         }
         Err(e) => render_settings(&state, String::new(), e).await,
     }
@@ -137,7 +137,7 @@ pub async fn manual_signin(
 pub async fn test_connection(State(state): State<AppState>) -> impl IntoResponse {
     match play::test(&state).await {
         Ok(()) => {
-            render_settings(&state, "Google Play is working.".to_string(), String::new()).await
+            render_settings(&state, "Google Play đang hoạt động.".to_string(), String::new()).await
         }
         Err(e) => render_settings(&state, String::new(), e).await,
     }
@@ -179,14 +179,14 @@ pub struct LookupQuery {
     q: String,
 }
 
-/// Apps → "Add from Google Play": paste a Play Store link or a package name, see a preview, add.
+/// Apps → "Thêm từ Google Play": paste a Play Store link or a package name, see a preview, add.
 pub async fn add_form(
     State(state): State<AppState>,
     Query(query): Query<LookupQuery>,
 ) -> impl IntoResponse {
     let signed_in = play::settings(&state).await.signed_in();
     let mut template = PlayAppAddTemplate {
-        title: "Add from Google Play".to_string(),
+        title: "Thêm từ Google Play".to_string(),
         signed_in,
         query: query.q.trim().to_string(),
         found: None,
@@ -197,8 +197,7 @@ pub async fn add_form(
     if signed_in && !template.query.is_empty() {
         match play::parse_package(&template.query) {
             None => {
-                template.error = "That doesn't look like a Google Play link or package name. \
-                                  Open the app on play.google.com and copy the address."
+                template.error = "Liên kết Google Play hoặc tên package không hợp lệ. Hãy mở ứng dụng trên play.google.com và sao chép địa chỉ."
                     .to_string()
             }
             Some(package) => {

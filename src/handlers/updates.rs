@@ -47,7 +47,7 @@ async fn render_page(message: Option<String>, refresh_after: Option<u32>) -> Htm
     let busy = status.as_ref().is_some_and(Status::busy);
     Html(
         UpdatesTemplate {
-            title: "Software updates".to_string(),
+            title: "Cập nhật phần mềm".to_string(),
             message,
             app_version: env!("CARGO_PKG_VERSION").to_string(),
             on_box,
@@ -119,7 +119,7 @@ mod tests {
         )
         .unwrap();
         let page = UpdatesTemplate {
-            title: "Software updates".into(),
+            title: "Cập nhật phần mềm".into(),
             message: None,
             app_version: "0.19.0".into(),
             on_box: true,
@@ -136,7 +136,7 @@ mod tests {
             "A system update is available: <strong>0.51</strong>",
             "action=\"/updates/system\"",
             "connected as <strong>box.tail1.ts.net</strong>",
-            "Last checked 2026-10-20 04:00 UTC",
+            "Lần kiểm tra cuối: 2026-10-20 04:00 UTC",
             "Europe/Paris time",
             "<strong>test versions</strong>",
         ] {
