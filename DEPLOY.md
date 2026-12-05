@@ -1,83 +1,89 @@
-# Deploying
+# Hướng dẫn triển khai
 
-## Recommended: on a Box
+> Các lệnh và thông tin khóa ký bên dưới thuộc dự án upstream. Chưa có bản phát hành Việt hóa của bản fork; không dùng khóa upstream để xác minh một bản phát hành của fork.
 
-A [Box](https://github.com/siesta5787/pi2zeroserver) is a ready-made system image for a Raspberry Pi Zero 2 W that runs one app, puts it on your Tailscale network over HTTPS, and keeps the app, its own system and Tailscale updated (signed updates that roll back by themselves if something goes wrong). No SSH needed at any point.
+## Khuyến nghị: chạy trên Box
 
-1. Flash the Box image onto an SD card and follow its setup (a Wi-Fi hotspot called `Box-Setup-…` walks you through it).
-2. In the Box's **App** section, paste `github.com/siesta5787/kid-phone-server`. Check that the publisher key fingerprint it shows is **`344a e11a 0a68 15f2 5b14`**, then install.
-3. The Box shows the app's first sign-in (username `admin` and a generated password). Open the app at `https://<box-name>.<tailnet>.ts.net/` from a device on your tailnet, sign in, and set your own password and two-factor login.
+[Box](https://github.com/siesta5787/pi2zeroserver) là ảnh hệ thống dựng sẵn cho Raspberry Pi Zero 2 W, chạy một ứng dụng, đưa ứng dụng vào mạng Tailscale qua HTTPS và duy trì cập nhật ứng dụng, hệ điều hành và Tailscale (cập nhật có chữ ký, tự quay lui nếu gặp sự cố). Không cần SSH.
 
-From then on, **Settings → Software updates** in the app shows the app, the Box's system and Tailscale, and installs their updates. Backups stay on the Box's card (download them now and then to keep a copy elsewhere).
+1. Ghi ảnh Box vào thẻ SD và làm theo trình thiết lập (điểm phát Wi-Fi `Box-Setup-…` hướng dẫn các bước).
+2. Trong mục **App** của Box, nhập `github.com/siesta5787/kid-phone-server`. Kiểm tra fingerprint khóa nhà phát hành là **`344a e11a 0a68 15f2 5b14`**, sau đó cài đặt.
+3. Box hiển thị thông tin đăng nhập lần đầu (tên `admin` và mật khẩu tự tạo). Mở `https://<box-name>.<tailnet>.ts.net/` từ thiết bị trong tailnet, đăng nhập, đặt mật khẩu riêng và thiết lập xác thực hai lớp.
 
-## On a plain Raspberry Pi OS / DietPi install
+Sau đó, **Cài đặt → Cập nhật phần mềm** hiển thị và cài các bản cập nhật ứng dụng, hệ điều hành Box và Tailscale. Bản sao lưu nằm trên thẻ của Box; nên định kỳ tải bản sao sang nơi khác.
 
-These steps get Kids Device MDM running on a Raspberry Pi Zero 2 W without a Box. Only 64-bit (aarch64) is supported. The app can't update itself or the OS this way: re-run the installer to update it, and keep the OS updated with the usual tools.
+## Trên Raspberry Pi OS hoặc DietPi thông thường
 
-### 1. Install
+Các bước sau để chạy Kids Device MDM trên Raspberry Pi Zero 2 W không dùng Box. Chỉ hỗ trợ 64-bit (aarch64). Ứng dụng không tự cập nhật ứng dụng hoặc hệ điều hành theo cách này: chạy lại trình cài để cập nhật ứng dụng và dùng công cụ hệ điều hành thông thường.
 
-SSH into the Pi, then run:
+### 1. Cài đặt
 
-```
+Kết nối SSH tới Pi. Kiểm tra nội dung script upstream trước khi chạy:
+
+```bash
 curl -sSL https://raw.githubusercontent.com/siesta5787/kid-phone-server/master/deploy/install.sh | sudo bash
 ```
 
-This downloads the latest release binary, sets it up as a background service that starts on boot, and prints an admin username/password at the end — **save that password**, you'll need it to log in the first time (and you'll be asked to change it immediately after).
+Script tải binary phát hành mới nhất, thiết lập dịch vụ chạy nền và tự khởi động cùng hệ thống, rồi in tên đăng nhập/mật khẩu quản trị. **Lưu mật khẩu**, cần dùng khi đăng nhập lần đầu (sau đó phải đổi ngay).
 
-The app only listens on the Pi itself (`127.0.0.1:3100`) by default — that's intentional for security.
+Mặc định ứng dụng chỉ lắng nghe cục bộ trên Pi (`127.0.0.1:3100`) để đảm bảo bảo mật.
 
-### 2. Make it reachable
+### 2. Cho phép truy cập
 
-For plain tailnet access, visit `http://<pi-tailscale-ip>:3100` from any device on your tailnet - no further setup needed.
+Với truy cập HTTP qua tailnet, cần lưu ý ứng dụng mặc định bind localhost. Kiểm tra cấu hình bind trước khi sử dụng `http://<pi-tailscale-ip>:3100`; không mở cổng ra Internet.
 
-For an HTTPS URL (required if you want the admin site to be installable as a PWA - plain HTTP doesn't qualify), use `tailscale serve`, **not** `tailscale funnel` (funnel makes it public on the internet, which you don't want for a parental-control panel):
+Để có URL HTTPS (cần thiết khi cài trang quản trị dưới dạng PWA), dùng `tailscale serve`, **không dùng** `tailscale funnel` vì Funnel công khai dịch vụ trên Internet:
 
-```
+```bash
 sudo tailscale serve --bg --https=443 http://127.0.0.1:3100
 ```
 
-This gives you `https://<hostname>.<tailnet>.ts.net`, reachable only from your own tailnet. If this Pi already serves something else on port 443 (e.g. `board-game-tracker`), use a different port instead, e.g. `--https=8443`.
+Bạn nhận URL `https://<hostname>.<tailnet>.ts.net`, chỉ truy cập từ tailnet của mình. Nếu cổng 443 đã dùng cho ứng dụng khác, chọn cổng khác, ví dụ `--https=8443`.
 
-### Updating
+### Cập nhật
 
-Re-run the installer from step 1. It downloads the latest release and restarts the app, without touching your `.env` or database.
+Chạy lại trình cài từ bước 1 để tải bản phát hành mới và khởi động lại ứng dụng, không thay đổi `.env` hoặc cơ sở dữ liệu.
 
-### Useful commands on the Pi
+### Lệnh hữu ích trên Pi
 
-- Check it's running: `systemctl status kid-phone-server`
-- View logs: `journalctl -u kid-phone-server -f`
-- Restart it: `sudo systemctl restart kid-phone-server`
+- Kiểm tra trạng thái: `systemctl status kid-phone-server`
+- Xem nhật ký: `journalctl -u kid-phone-server -f`
+- Khởi động lại: `sudo systemctl restart kid-phone-server`
 
-### Backups
+### Sao lưu
 
-Built in - see the **Backups** page under Settings in the admin UI. Create a backup on demand, set a schedule for automatic ones, and (on a plain Pi install) optionally mirror them live to an external drive plugged into the Pi. The database itself lives at `/opt/kid-phone-server/data/kidphone.db` if you ever need it directly.
+Dùng trang **Sao lưu** trong Cài đặt để tạo bản sao theo yêu cầu, đặt lịch tự động và (trên Pi thông thường) tùy chọn sao chép dữ liệu sang ổ ngoài. Cơ sở dữ liệu nằm tại `/opt/kid-phone-server/data/kidphone.db`.
 
-## Optional: Kids MDM IM (Signal) push notifications via MollySocket
+## Tùy chọn: thông báo đẩy Kids MDM IM (Signal) qua MollySocket
 
-If a kid's phone uses [Kids MDM IM](https://github.com/siesta5787/kids-mdm-im) (or [Molly](https://molly.im/)), both de-Googled Signal apps, and you want it to receive push notifications without Google/FCM, it needs a [MollySocket](https://github.com/mollyim/mollysocket) server to relay them over [UnifiedPush](https://unifiedpush.org/). This is a separate, independently-maintained project (AGPLv3) - not something this repo forks or embeds, just an optional sibling service you can run on the same Pi. See the chat that led to this for the reasoning: it's not published as a library, and merging its Signal-protocol code into this server's own binary would mean permanently hand-maintaining someone else's security-sensitive networking code.
+Nếu điện thoại sử dụng [Kids MDM IM](https://github.com/siesta5787/kids-mdm-im) hoặc [Molly](https://molly.im/) (hai ứng dụng Signal không phụ thuộc Google) và cần nhận thông báo mà không dùng Google/FCM, có thể dùng máy chủ [MollySocket](https://github.com/mollyim/mollysocket) chuyển tiếp qua [UnifiedPush](https://unifiedpush.org/). Đây là dự án độc lập theo AGPLv3, không được fork hoặc nhúng vào máy chủ này. Có thể chạy như dịch vụ riêng trên cùng Pi. Việc giữ riêng giúp tránh phải tự duy trì mã mạng nhạy cảm của giao thức Signal.
 
-**Prerequisite**: enable "Push notifications for other apps" in the kid's launcher app itself (Settings, on the phone) first - MollySocket needs a UnifiedPush distributor already running on that phone to hand a push endpoint to, and the launcher can be that distributor without installing a second app.
+**Điều kiện:** bật **Thông báo đẩy cho ứng dụng khác** trong Cài đặt launcher trên điện thoại. MollySocket cần bộ phân phối UnifiedPush để đăng ký điểm nhận thông báo; launcher có thể đảm nhận vai trò đó mà không cần ứng dụng thứ hai.
 
-1. Install it the same way as the main server:
+1. Kiểm tra script upstream rồi cài như máy chủ chính:
 
-    ```
-    curl -sSL https://raw.githubusercontent.com/siesta5787/kid-phone-server/master/deploy/install_mollysocket.sh | sudo bash
-    ```
+   ```bash
+   curl -sSL https://raw.githubusercontent.com/siesta5787/kid-phone-server/master/deploy/install_mollysocket.sh | sudo bash
+   ```
 
-   This sets up its own systemd service (`mollysocket`), listening on `127.0.0.1:8020` only, same "local by default" posture as the main server.
+   Script tạo dịch vụ systemd `mollysocket`, chỉ lắng nghe tại `127.0.0.1:8020` theo mặc định.
 
-2. Give it an HTTPS URL, same pattern as step 2 above but on a different port (kid-phone-server's admin site is already on 443):
+2. Cấp URL HTTPS tương tự bước 2, nhưng dùng cổng khác vì kid-phone-server đang dùng 443:
 
-    ```
-    sudo tailscale serve --bg --https=8443 http://127.0.0.1:8020
-    ```
+   ```bash
+   sudo tailscale serve --bg --https=8443 http://127.0.0.1:8020
+   ```
 
-3. Easiest: on this server, open the device's page → **Messenger settings**, enter `https://<hostname>.<tailnet>.ts.net:8443` as the MollySocket address and save. The phone switches to UnifiedPush on its own (launcher v0.59.0 and Kids MDM IM v0.15 or newer).
+3. Để thiết lập thông báo, mở trang thiết bị trên máy chủ → **Cài đặt nhắn tin**, nhập `https://<hostname>.<tailnet>.ts.net:8443` làm địa chỉ MollySocket rồi lưu. Điện thoại tự chuyển sang UnifiedPush (launcher v0.59.0 và Kids MDM IM v0.15 trở lên).
 
-   Or on the kid's phone, in **Kids MDM IM**: pick **UnifiedPush** on the first-run "How should new messages arrive?" screen, or later go to Settings → Parental controls → Message delivery → Change. Enter `https://<hostname>.<tailnet>.ts.net:8443` and tap Continue. The same screen then shows "UnifiedPush: working" once MollySocket has registered; until then the app stays connected on its own. No QR code is needed.
+   Hoặc trên điện thoại trong **Kids MDM IM**, chọn **UnifiedPush** ở màn hình thiết lập cách nhận tin mới, hoặc Cài đặt → Kiểm soát của phụ huynh → Cách nhận tin nhắn → Thay đổi. Nhập cùng địa chỉ HTTPS và nhấn Tiếp tục. Khi MollySocket đăng ký xong, màn hình báo UnifiedPush đang hoạt động; trong lúc đó ứng dụng duy trì kết nối riêng. Không cần QR.
 
-   (Plain Molly instead: Settings → Notifications → delivery method **UnifiedPush** → "MollySocket server" → enter the same address → scan the QR code it shows.)
+   Với Molly thông thường: Cài đặt → Thông báo → phương thức nhận **UnifiedPush** → **Máy chủ MollySocket** → nhập cùng địa chỉ → quét QR được hiển thị.
 
-**Updating**: re-run the same install command - it re-downloads the latest binary and restarts the service without touching your config or the accounts already registered.
+**Cập nhật:** chạy lại lệnh cài tương ứng để tải binary mới và khởi động lại dịch vụ, giữ nguyên cấu hình và tài khoản đã đăng ký.
 
-Its own database lives at `/opt/mollysocket/data/db.sqlite` if you ever need it directly - separate from kid-phone-server's own database, and not covered by this app's built-in Backups page.
+Cơ sở dữ liệu MollySocket nằm tại `/opt/mollysocket/data/db.sqlite`, riêng với dữ liệu kid-phone-server và không được sao lưu bởi trang Sao lưu của ứng dụng.
+
+## Quyền riêng tư
+
+Thông báo đẩy là tùy chọn. Chỉ triển khai các chức năng quản lý phù hợp với mục đích an toàn và giới hạn thời gian của trẻ; đảm bảo người dùng được thông báo rõ ràng về dữ liệu được thu thập. Không công khai trang quản trị hoặc khóa xác thực.
