@@ -131,14 +131,14 @@ mod tests {
         .render()
         .unwrap();
         for expected in [
-            "A new version is available: <strong>0.20.0</strong>",
+            "Có phiên bản mới: <strong>0.20.0</strong>",
             "action=\"/updates/app\"",
-            "A system update is available: <strong>0.51</strong>",
+            "Có bản cập nhật hệ thống: <strong>0.51</strong>",
             "action=\"/updates/system\"",
-            "connected as <strong>box.tail1.ts.net</strong>",
+            "kết nối với tên <strong>box.tail1.ts.net</strong>",
             "Lần kiểm tra cuối: 2026-10-20 04:00 UTC",
-            "Europe/Paris time",
-            "<strong>test versions</strong>",
+            "giờ Europe/Paris",
+            "<strong>bản thử nghiệm</strong>",
         ] {
             assert!(page.contains(expected), "missing {expected:?}");
         }
@@ -150,7 +150,7 @@ mod tests {
             return; // running the tests on a Box
         }
         let Html(page) = render_page(None, None).await;
-        assert!(page.contains("isn't running on a Box"), "{page}");
+        assert!(page.contains("không chạy trên Box"), "{page}");
         assert!(page.contains(env!("CARGO_PKG_VERSION")));
         assert!(!page.contains("/updates/system"));
     }

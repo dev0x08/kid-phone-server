@@ -334,7 +334,7 @@ async fn render_backups(success: Option<String>, error: Option<String>) -> Html<
 
     Html(
         BackupsTemplate {
-            title: "Backups".to_string(),
+            title: "Sao lưu".to_string(),
             backups,
             success,
             error,
