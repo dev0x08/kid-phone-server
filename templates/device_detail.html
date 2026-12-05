@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -12,63 +12,63 @@
 
     {% if let Some(code) = device.enrollment_code %}
     <div class="card enrollment-card">
-        <h2>Not enrolled yet</h2>
-        <p><a href="/devices/{{ device.id }}/setup" class="button">Set up over Wi-Fi</a></p>
-        <p class="subtitle">The easiest way: this server installs Kids Launcher on the phone and enrolls it for you. Or, if Kids Launcher is already in charge of the phone, open its Settings and enter this code:</p>
+        <h2>Chưa đăng ký</h2>
+        <p><a href="/devices/{{ device.id }}/setup" class="button">Thiết lập qua Wi-Fi</a></p>
+        <p class="subtitle">Cách đơn giản nhất: máy chủ cài Kids Launcher trên điện thoại và đăng ký thiết bị. Nếu Kids Launcher đã quản lý điện thoại, hãy mở Cài đặt và nhập mã này:</p>
         <p class="enrollment-code">{{ code }}</p>
-        <p class="subtitle">This code expires soon. If it stops working before the phone is set up, generate a new one.</p>
+        <p class="subtitle">Mã này sẽ sớm hết hạn. Nếu mã không còn hoạt động trước khi hoàn tất thiết lập, hãy tạo mã mới.</p>
         <form method="post" action="/devices/{{ device.id }}/regenerate-code">
-            <button type="submit" class="button-secondary">Generate new code</button>
+            <button type="submit" class="button-secondary">Tạo mã mới</button>
         </form>
-        <a href="/devices/{{ device.id }}/provision" class="button-small">Provision by QR code instead</a>
+        <a href="/devices/{{ device.id }}/provision" class="button-small">Thiết lập bằng mã QR</a>
     </div>
     {% else %}
     <div class="card">
-        <h2>Status</h2>
+        <h2>Trạng thái</h2>
         {% if let Some(status) = latest_status %}
-        <p>Lock state: <strong>{{ lock_state_label }}</strong></p>
+        <p>Trạng thái khóa: <strong>{{ lock_state_label }}</strong></p>
         {% if let Some(v) = status.app_version %}
-        <p>App version: {{ v }}</p>
+        <p>Phiên bản ứng dụng: {{ v }}</p>
         {% endif %}
-        <p class="subtitle">Last reported {{ status.reported_at }}</p>
+        <p class="subtitle">Lần báo cáo cuối: {{ status.reported_at }}</p>
         {% else %}
-        <p class="subtitle">No status reported yet.</p>
+        <p class="subtitle">Chưa có báo cáo trạng thái.</p>
         {% endif %}
     </div>
 
     <div class="card">
-        <h2>Screen time lock</h2>
+        <h2>Khóa thời gian sử dụng</h2>
         {% if let Some(mode) = lock_override %}
         {% if mode == "lock" %}
-        <p><strong>Locked by you</strong>{% if !lock_override_remaining.is_empty() %} {{ lock_override_remaining }}{% else %} until you change it{% endif %}, regardless of the schedule.</p>
+        <p><strong>Bạn đã khóa</strong>{% if !lock_override_remaining.is_empty() %} {{ lock_override_remaining }}{% else %} cho đến khi bạn thay đổi{% endif %}, không phụ thuộc vào lịch.</p>
         {% else %}
-        <p><strong>Unlocked by you</strong>{% if !lock_override_remaining.is_empty() %} {{ lock_override_remaining }}{% else %} until you change it{% endif %}, regardless of the schedule.</p>
+        <p><strong>Bạn đã mở khóa</strong>{% if !lock_override_remaining.is_empty() %} {{ lock_override_remaining }}{% else %} cho đến khi bạn thay đổi{% endif %}, không phụ thuộc vào lịch.</p>
         {% endif %}
         <form method="post" action="/devices/{{ device.id }}/lock-override">
             <input type="hidden" name="action" value="schedule">
-            <button type="submit" class="button-small button-secondary">Back to schedule</button>
+            <button type="submit" class="button-small button-secondary">Quay về lịch</button>
         </form>
         {% else %}
-        <p class="subtitle">Following the <a href="/schedules?device={{ device.id }}">schedule</a>. Lock or unlock it right now instead - the phone picks this up within a few seconds if it's online. The unlock code on the phone still works while it's locked.</p>
+        <p class="subtitle">Đang tuân theo <a href="/schedules?device={{ device.id }}">lịch sử dụng</a>. Bạn có thể khóa hoặc mở khóa ngay; điện thoại nhận lệnh trong vài giây nếu trực tuyến. Mã mở khóa trên điện thoại vẫn dùng được khi bị khóa.</p>
         {% endif %}
         <form method="post" action="/devices/{{ device.id }}/lock-override" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;">
-            <select name="duration_minutes" aria-label="For how long">
-                <option value="30">for 30 minutes</option>
-                <option value="60" selected>for 1 hour</option>
-                <option value="120">for 2 hours</option>
-                <option value="240">for 4 hours</option>
-                <option value="">until I change it</option>
+            <select name="duration_minutes" aria-label="Trong bao lâu">
+                <option value="30">trong 30 phút</option>
+                <option value="60" selected>trong 1 giờ</option>
+                <option value="120">trong 2 giờ</option>
+                <option value="240">trong 4 giờ</option>
+                <option value="">đến khi tôi thay đổi</option>
             </select>
-            <button type="submit" name="action" value="lock" class="button-small">Lock now</button>
-            <button type="submit" name="action" value="unlock" class="button-small button-secondary">Unlock now</button>
+            <button type="submit" name="action" value="lock" class="button-small">Khóa ngay</button>
+            <button type="submit" name="action" value="unlock" class="button-small button-secondary">Mở khóa ngay</button>
         </form>
     </div>
 
     <div class="card" id="app-groups">
-        <h2>App groups</h2>
+        <h2>Nhóm ứng dụng</h2>
         {% if app_groups.is_empty() %}
-        <p class="subtitle">Put apps into groups - like Streaming or Games - to give each group a shared daily time limit and allowed hours, or pause a whole group at once. The apps stay installed; they just can't be opened while their group is blocked.</p>
-        <a href="/devices/{{ device.id }}/app-groups" class="button-small">Set up app groups</a>
+        <p class="subtitle">Gom ứng dụng thành nhóm, ví dụ Xem video hoặc Trò chơi, để đặt giới hạn thời gian mỗi ngày và khung giờ dùng chung, hoặc tạm dừng cả nhóm. Ứng dụng vẫn được cài đặt nhưng không mở được khi nhóm bị chặn.</p>
+        <a href="/devices/{{ device.id }}/app-groups" class="button-small">Thiết lập nhóm ứng dụng</a>
         {% else %}
         {% if !app_groups_note.is_empty() %}
         <div class="error">{{ app_groups_note }}</div>
@@ -81,56 +81,56 @@
             </div>
             <p class="subtitle">{{ group.rules_label }}{% if !group.usage_label.is_empty() %} · {{ group.usage_label }}{% endif %}</p>
             <form method="post" action="/devices/{{ device.id }}/app-groups/{{ group.id }}/override" class="inline-controls">
-                <select name="duration_minutes" aria-label="For how long">
-                    <option value="30">for 30 minutes</option>
-                    <option value="60" selected>for 1 hour</option>
-                    <option value="120">for 2 hours</option>
-                    <option value="240">for 4 hours</option>
-                    <option value="">until I change it</option>
+                <select name="duration_minutes" aria-label="Trong bao lâu">
+                    <option value="30">trong 30 phút</option>
+                    <option value="60" selected>trong 1 giờ</option>
+                    <option value="120">trong 2 giờ</option>
+                    <option value="240">trong 4 giờ</option>
+                    <option value="">đến khi tôi thay đổi</option>
                 </select>
-                <button type="submit" name="action" value="pause" class="button-small">Pause</button>
-                <button type="submit" name="action" value="allow" class="button-small button-secondary">Allow</button>
+                <button type="submit" name="action" value="pause" class="button-small">Tạm dừng</button>
+                <button type="submit" name="action" value="allow" class="button-small button-secondary">Cho phép</button>
                 {% if group.has_override %}
-                <button type="submit" name="action" value="rules" class="button-small button-secondary">Back to rules</button>
+                <button type="submit" name="action" value="rules" class="button-small button-secondary">Quay về quy tắc</button>
                 {% endif %}
             </form>
         </div>
         {% endfor %}
-        <p class="subtitle">"Allow" lets a group's apps be used even outside its hours or after its time is up - handy for extra time.</p>
-        <a href="/devices/{{ device.id }}/app-groups" class="button-small button-secondary">Edit groups</a>
+        <p class="subtitle">"Cho phép" giúp sử dụng ứng dụng trong nhóm ngay cả ngoài khung giờ hoặc khi hết thời gian, thuận tiện khi cấp thêm thời gian.</p>
+        <a href="/devices/{{ device.id }}/app-groups" class="button-small button-secondary">Chỉnh sửa nhóm</a>
         {% endif %}
     </div>
     {% endif %}
 
     <div class="card">
-        <h2>Schedule</h2>
-        <p class="subtitle">This device follows the global default schedule unless you give it a custom one.</p>
-        <a href="/schedules?device={{ device.id }}" class="button-small">Configure schedule</a>
+        <h2>Lịch sử dụng</h2>
+        <p class="subtitle">Thiết bị tuân theo lịch mặc định chung trừ khi được đặt lịch riêng.</p>
+        <a href="/schedules?device={{ device.id }}" class="button-small">Cấu hình lịch</a>
     </div>
 
     <div class="card">
-        <h2>Conversations</h2>
-        <p class="subtitle">Messages, photos/videos, and calls synced from this device's messenger, if it's running one that supports the journal integration.</p>
-        <a href="/devices/{{ device.id }}/journal" class="button-small">View conversations</a>
+        <h2>Cuộc trò chuyện</h2>
+        <p class="subtitle">Tin nhắn, ảnh/video và cuộc gọi được đồng bộ từ ứng dụng nhắn tin tương thích trên thiết bị.</p>
+        <a href="/devices/{{ device.id }}/journal" class="button-small">Xem cuộc trò chuyện</a>
     </div>
 
     <div class="card" id="messenger">
-        <h2>Messenger settings</h2>
-        <p class="subtitle">Parental controls for Kids MDM IM on this phone: call blocking, approved contacts and push notifications. The messenger's parental PIN is this phone's offline override PIN.</p>
-        <a href="/devices/{{ device.id }}/messenger" class="button-small">Messenger settings</a>
+        <h2>Cài đặt nhắn tin</h2>
+        <p class="subtitle">Kiểm soát của phụ huynh dành cho Kids MDM IM trên điện thoại: chặn cuộc gọi, liên hệ được duyệt và thông báo đẩy. PIN phụ huynh của ứng dụng nhắn tin là PIN dự phòng ngoại tuyến của điện thoại.</p>
+        <a href="/devices/{{ device.id }}/messenger" class="button-small">Cài đặt nhắn tin</a>
     </div>
 
     <div class="card">
-        <h2>Browsing history</h2>
-        <p class="subtitle">URLs visited on this device, if it's running the browser fork with the history-journal integration.</p>
-        <a href="/devices/{{ device.id }}/browser-history" class="button-small">View history</a>
+        <h2>Lịch sử duyệt web</h2>
+        <p class="subtitle">Các URL đã truy cập trên thiết bị nếu dùng trình duyệt có tích hợp nhật ký lịch sử.</p>
+        <a href="/devices/{{ device.id }}/browser-history" class="button-small">Xem lịch sử</a>
     </div>
 
     <div class="card">
-        <h2>Apps</h2>
-        <p class="subtitle">Every app currently on this device, plus anything from the <a href="/apps">Apps</a> catalog it doesn't have yet. Checking a preinstalled or already-installed app allows it; checking one that isn't installed installs and allows it. Unchecking disallows it - and uninstalls it too, unless it's preinstalled and can't be removed. Each checkbox saves itself immediately - no separate Save button.</p>
+        <h2>Ứng dụng</h2>
+        <p class="subtitle">Mọi ứng dụng hiện có trên thiết bị cùng các ứng dụng chưa cài trong <a href="/apps">danh mục ứng dụng</a>. Chọn ứng dụng đã cài để cho phép; chọn ứng dụng chưa cài để cài đặt và cho phép. Bỏ chọn để chặn và gỡ cài đặt, trừ ứng dụng hệ thống không thể gỡ. Mỗi ô chọn được lưu ngay, không cần nút Lưu riêng.</p>
         {% if apps.is_empty() %}
-        <p class="subtitle">Nothing to show yet - the phone hasn't reported its installed apps, and nothing's been added to the <a href="/apps">Apps</a> catalog either.</p>
+        <p class="subtitle">Chưa có dữ liệu: điện thoại chưa gửi danh sách ứng dụng đã cài và <a href="/apps">danh mục ứng dụng</a> chưa có ứng dụng.</p>
         {% else %}
         <div class="app-checkbox-list" data-install-status-url="/devices/{{ device.id }}/install-status">
             {% for app in apps %}
@@ -150,10 +150,10 @@
                     <input type="checkbox" name="selected" {% if app.checked %}checked{% endif %} onchange="this.form.submit()">
                     {{ app.label }}
                     <span class="app-status" data-installing="{{ app.is_installing }}" data-failed="{{ app.install_failed }}" data-awaiting="{{ app.awaiting_install }}" data-update="{{ app.is_update }}"{% if let Some(tid) = app.tracked_app_id %} data-tracked-app-id="{{ tid }}"{% endif %}>{{ app.status_label }}</span>
-                    {% if app.show_no_release_hint %} <span class="subtitle">(no release yet - won't install until one's added)</span>{% endif %}
+                    {% if app.show_no_release_hint %} <span class="subtitle">(chưa có bản phát hành - chưa thể cài đặt)</span>{% endif %}
                 </label>
                 {% if !app.failure_text.is_empty() %}
-                <p class="subtitle" style="margin:-8px 0 12px 28px; color:var(--color-danger);">Why: {{ app.failure_text }}</p>
+                <p class="subtitle" style="margin:-8px 0 12px 28px; color:var(--color-danger);">Lý do: {{ app.failure_text }}</p>
                 {% endif %}
             </form>
             {% endif %}
@@ -166,8 +166,8 @@
        install status while an app is being installed or waiting to be. #}
 
     <form method="post" action="/devices/{{ device.id }}/policy" class="card">
-        <h2>Quick Controls (swipe-left screen)</h2>
-        <p class="subtitle">These appear on a screen the kid can reach by swiping left from the home screen. This is the intended way for a kid to reach these controls instead of Android's own Quick Settings shade, which can't be fully locked down - a third-party app can publish its own tile there (Tailscale does) that bypasses restrictions below.</p>
+        <h2>Điều khiển nhanh (vuốt sang trái)</h2>
+        <p class="subtitle">Các điều khiển này xuất hiện khi trẻ vuốt sang trái từ màn hình chính. Đây là cách sử dụng điều khiển thay cho bảng Cài đặt nhanh của Android, vì bảng đó không thể được kiểm soát hoàn toàn và ứng dụng bên thứ ba có thể thêm ô điều khiển riêng.</p>
         <label class="checkbox-row">
             <input type="checkbox" name="quick_control_wifi" value="on" {% if quick_control_wifi %}checked{% endif %}>
             WiFi on/off
@@ -181,24 +181,24 @@
             Screen brightness
         </label>
 
-        <h2>Ad/content filtering (VPN)</h2>
-        <p class="subtitle">The launcher runs its own on-device VPN to filter ads/content locally (see the <a href="/dns">DNS/Filters</a> tab for blocklists and what's been blocked). Turning this off disables that filtering on this device entirely - the device still syncs normally, it just stops blocking anything. There's no on-device way for a kid to turn this off themselves.</p>
+        <h2>Lọc quảng cáo và nội dung (VPN)</h2>
+        <p class="subtitle">Launcher chạy VPN cục bộ để lọc quảng cáo và nội dung (xem <a href="/dns">DNS/Bộ lọc</a> để biết danh sách chặn và nội dung đã chặn). Tắt tùy chọn này sẽ dừng lọc trên thiết bị; đồng bộ vẫn hoạt động bình thường. Trẻ không thể tự tắt tùy chọn này trên thiết bị.</p>
         <label class="checkbox-row">
             <input type="checkbox" name="vpn_filter_enabled" value="on" {% if vpn_filter_enabled %}checked{% endif %}>
             Enable ad/content filtering on this device
         </label>
 
-        <h2>Offline override PIN</h2>
-        <p class="subtitle">A failsafe for when the phone can't reach the server at all. Entering this PIN directly on the phone temporarily lifts every restriction; it reasserts automatically the moment the phone can sync again.</p>
+        <h2>PIN dự phòng ngoại tuyến</h2>
+        <p class="subtitle">Phương án dự phòng khi điện thoại không thể kết nối máy chủ. Nhập PIN trực tiếp trên điện thoại để tạm dỡ giới hạn; giới hạn tự khôi phục khi đồng bộ lại.</p>
         {% if pin_configured %}
-        <p class="subtitle">A PIN is currently set.</p>
+        <p class="subtitle">Đã thiết lập PIN.</p>
         {% else %}
-        <p class="subtitle">No PIN is set yet.</p>
+        <p class="subtitle">Chưa thiết lập PIN.</p>
         {% endif %}
         {% if offline_override_used %}
-        <div class="error">The offline override was used since this device's last check-in.</div>
+        <div class="error">PIN dự phòng ngoại tuyến đã được sử dụng kể từ lần kết nối trước.</div>
         {% endif %}
-        <label for="new_pin">{% if pin_configured %}Change PIN{% else %}Set a PIN{% endif %} (6-10 digits, leave blank to keep the current one)</label>
+        <label for="new_pin">{% if pin_configured %}Đổi PIN{% else %}Thiết lập PIN{% endif %} (6-10 chữ số, để trống để giữ mã hiện tại)</label>
         <input type="text" id="new_pin" name="new_pin" inputmode="numeric" pattern="[0-9]{6,10}" maxlength="10" autocomplete="off">
         {% if pin_configured %}
         <label class="checkbox-row">
@@ -207,17 +207,17 @@
         </label>
         {% endif %}
 
-        <button type="submit">Save changes</button>
+        <button type="submit">Lưu thay đổi</button>
     </form>
 
     <div class="card" id="vpn-bypass">
-        <h2>Apps that skip the content filter</h2>
-        <p class="subtitle">For apps that refuse to work while a VPN is running. A ticked app is left out of the launcher's filter entirely, so the phone tells it there's no VPN - but ads and blocked sites aren't filtered for that app. Most apps can be fooled this way; a few look for the VPN another way and still notice it. Needs launcher v0.57.0 or newer.</p>
+        <h2>Ứng dụng bỏ qua bộ lọc nội dung</h2>
+        <p class="subtitle">Dành cho ứng dụng không hoạt động khi VPN đang chạy. Ứng dụng được chọn không dùng bộ lọc của launcher; quảng cáo và trang web bị chặn sẽ không được lọc trong ứng dụng đó. Một số ứng dụng vẫn có thể phát hiện VPN. Yêu cầu launcher v0.57.0 trở lên.</p>
         {% if vpn_bypass_apps.is_empty() %}
-        <p class="subtitle">No allowed apps reported by this phone yet.</p>
+        <p class="subtitle">Điện thoại chưa báo cáo ứng dụng được phép.</p>
         {% else %}
         <details{% if vpn_bypass_count > 0 %} open{% endif %}>
-            <summary>{% if vpn_bypass_count == 0 %}None skip it{% else if vpn_bypass_count == 1 %}1 app skips it{% else %}{{ vpn_bypass_count }} apps skip it{% endif %} - choose apps</summary>
+            <summary>{% if vpn_bypass_count == 0 %}Không có ứng dụng bỏ qua{% else if vpn_bypass_count == 1 %}1 ứng dụng bỏ qua{% else %}{{ vpn_bypass_count }} ứng dụng bỏ qua{% endif %} - chọn ứng dụng</summary>
             <form method="post" action="/devices/{{ device.id }}/vpn-bypass">
                 {% for app in vpn_bypass_apps %}
                 <label class="checkbox-row">
@@ -231,23 +231,23 @@
     </div>
 
     <div class="card" id="debugging">
-        <h2>Debugging</h2>
-        <p class="subtitle">USB and Wireless debugging (adb) can get around every control on the phone, so Kids Launcher keeps them and Developer options switched off. Turn this on only to troubleshoot, then off again. Needs launcher v0.60.0 or newer.</p>
+        <h2>Gỡ lỗi</h2>
+        <p class="subtitle">Gỡ lỗi USB và không dây (ADB) có thể vô hiệu hóa các kiểm soát, vì vậy Kids Launcher giữ chúng và Tùy chọn nhà phát triển ở trạng thái tắt. Chỉ bật để xử lý sự cố rồi tắt lại. Yêu cầu launcher v0.60.0 trở lên.</p>
         <form method="post" action="/devices/{{ device.id }}/allow-debugging">
             <label class="checkbox-row">
                 <input type="checkbox" name="allow" {% if allow_debugging %}checked{% endif %} onchange="this.form.submit()">
                 Allow debugging on this phone
             </label>
         </form>
-        <p class="subtitle">Phone factory reset? <a href="/devices/{{ device.id }}/setup">Set it up again over Wi-Fi</a>.</p>
+        <p class="subtitle">Điện thoại đã khôi phục cài đặt gốc? <a href="/devices/{{ device.id }}/setup">Thiết lập lại qua Wi-Fi</a>.</p>
     </div>
 
     <div class="card">
         <details>
-            <summary class="button-danger" style="display:inline-block; cursor:pointer; list-style:none;">Remove this device&hellip;</summary>
+            <summary class="button-danger" style="display:inline-block; cursor:pointer; list-style:none;">Xóa thiết bị này&hellip;</summary>
             <form method="post" action="/devices/{{ device.id }}/delete" style="margin-top:12px;">
-                <div class="error">This removes {{ device.name }} along with its policy and status history. This cannot be undone.</div>
-                <button type="submit" class="button-danger">Yes, remove {{ device.name }}</button>
+                <div class="error">Thao tác này xóa {{ device.name }} cùng chính sách và lịch sử trạng thái. Không thể hoàn tác.</div>
+                <button type="submit" class="button-danger">Có, xóa {{ device.name }}</button>
             </form>
         </details>
     </div>
