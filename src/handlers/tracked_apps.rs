@@ -645,7 +645,7 @@ async fn sync_play_app(state: &AppState, app: &TrackedApp) -> Result<(), String>
     let files = crate::play::files(state, &app.package_name, listing.version_code).await?;
     if files.has_additional_files {
         return Err(
-            "This app needs extra data files (OBB) from Google Play, which aren't supported."
+            "Ứng dụng cần tệp dữ liệu bổ sung (OBB) từ Google Play, hiện chưa được hỗ trợ."
                 .to_string(),
         );
     }
@@ -1502,7 +1502,7 @@ mod tests {
         assert!(
             reasons
                 .iter()
-                .any(|r| r == "Yêu cầu quyền truy cập mới: Location.")
+                .any(|r| r == "Yêu cầu quyền truy cập mới: Vị trí.")
         );
     }
 

@@ -171,7 +171,7 @@ pub async fn show(
         .ok()
         .flatten()
     else {
-        return Html("No such device".to_string()).into_response();
+        return Html("Không tìm thấy thiết bị".to_string()).into_response();
     };
 
     let blocker = prerequisites(&state).await.err();
@@ -194,7 +194,7 @@ pub async fn show(
 
     Html(
         PhoneSetupTemplate {
-            title: format!("Set up {}", device.name),
+            title: format!("Thiết lập {}", device.name),
             device,
             qr_svg,
             blocker,
@@ -233,7 +233,7 @@ pub async fn start_with_code(
         Err(e) => return Json(serde_json::json!({ "error": e })),
     };
     if code.is_empty() && connect_addr.is_none() {
-        return Json(serde_json::json!({ "error": "Type the 6-digit pairing code." }));
+        return Json(serde_json::json!({ "error": "Nhập mã ghép nối 6 chữ số." }));
     }
     if let Err(e) = prerequisites(&state).await {
         return Json(serde_json::json!({ "error": e }));
@@ -298,7 +298,7 @@ async fn prerequisites(state: &AppState) -> Result<Prerequisites, String> {
     .flatten()
     .unwrap_or_default();
     if settings.server_url.trim().is_empty() {
-        return Err("Set this server's address under Settings → Provisioning first - the phone needs it to check in.".into());
+        return Err("Hãy cấu hình địa chỉ máy chủ trong Cài đặt → Thiết lập thiết bị trước để điện thoại có thể kết nối.".into());
     }
     let launcher = sqlx::query_as::<_, TrackedApp>(
         "SELECT * FROM tracked_apps WHERE is_launcher = 1 ORDER BY id LIMIT 1",
@@ -307,12 +307,12 @@ async fn prerequisites(state: &AppState) -> Result<Prerequisites, String> {
     .await
     .ok()
     .flatten()
-    .ok_or("No app is marked as the launcher in Apps yet.")?;
+    .ok_or("Chưa đánh dấu ứng dụng nào là launcher trong mục Ứng dụng.")?;
     let path = launcher
         .latest_release_file_path
         .clone()
         .filter(|p| std::path::Path::new(p).exists())
-        .ok_or("The server hasn't downloaded Kids Launcher yet - open it under Apps and press Check now.")?;
+        .ok_or("Máy chủ chưa tải Kids Launcher. Mở ứng dụng trong mục Ứng dụng và nhấn Kiểm tra ngay.")?;
     Ok(Prerequisites {
         settings,
         launcher_apk: PathBuf::from(path),
@@ -337,7 +337,7 @@ async fn blocking<T: Send + 'static>(
 ) -> Result<T, String> {
     tokio::task::spawn_blocking(f)
         .await
-        .map_err(|e| format!("internal error: {e}"))?
+        .map_err(|e| format!("lỗi nội bộ: {e}"))?
 }
 
 /// Returns a note for the parent when setup finished but needs a hand.
@@ -371,7 +371,7 @@ async fn run_steps(
     .bind(device_id)
     .execute(&state.db)
     .await
-    .map_err(|e| format!("couldn't save an enrollment code: {e}"))?;
+    .map_err(|e| format!("không thể lưu mã đăng ký: {e}"))?;
 
     // 3-6. Everything on the phone.
     let extras = SetupExtras {
@@ -397,12 +397,12 @@ async fn run_steps(
 
     if !auto_enroll {
         return Ok(Some(format!(
-            "This version of Kids Launcher can't take its settings over Wi-Fi yet. On the phone, open Kids Launcher's settings and enter the enrollment code {code}."
+            "Phiên bản Kids Launcher này chưa nhận cài đặt qua Wi-Fi. Mở Cài đặt Kids Launcher trên điện thoại và nhập mã đăng ký {code}."
         )));
     }
 
     // 7. Wait for the phone to use the code (enroll clears it).
-    job.step("Waiting for the phone to check in…");
+    job.step("Đang chờ điện thoại kết nối…");
     let deadline = tokio::time::Instant::now() + ENROLL_WAIT;
     while tokio::time::Instant::now() < deadline {
         if job.is_cancelled() {
@@ -417,7 +417,7 @@ async fn run_steps(
                 .flatten()
                 .flatten();
         if still_pending.as_deref() != Some(code.as_str()) {
-            job.step("The phone checked in - it's ready.");
+            job.step("Điện thoại đã kết nối - sẵn sàng sử dụng.");
             return Ok(None);
         }
         tokio::time::sleep(Duration::from_secs(2)).await;
@@ -431,13 +431,13 @@ async fn run_steps(
 fn pair_and_locate(job: &SetupJob, key: &AdbKey, with: PairWith) -> Result<SocketAddr, String> {
     let (guid, manual_connect) = match with {
         PairWith::Qr { name, password } => {
-            job.waiting("Waiting for the phone to scan the QR code…");
+            job.waiting("Đang chờ điện thoại quét mã QR…");
             let found = discover::wait_for(PAIRING_SERVICE, |i| i == name, QR_WAIT, &job.cancelled)?
                 .ok_or_else(|| {
                     if job.is_cancelled() {
                         "cancelled".to_string()
                     } else {
-                        "The phone never showed up. Make sure it's on the same Wi-Fi as this server, then reload this page to try again - or use a pairing code instead.".to_string()
+                        "Không tìm thấy điện thoại. Kiểm tra điện thoại và máy chủ dùng cùng mạng Wi-Fi, sau đó tải lại trang hoặc dùng mã ghép nối.".to_string()
                     }
                 })?;
             (Some(pair_with(job, key, found.addr, &password)?), None)
@@ -453,7 +453,7 @@ fn pair_and_locate(job: &SetupJob, key: &AdbKey, with: PairWith) -> Result<Socke
                 let addr = match pair_addr {
                     Some(addr) => addr,
                     None => {
-                        job.step("Looking for the phone's pairing screen on the network…");
+                        job.step("Đang tìm màn hình ghép nối của điện thoại trên mạng…");
                         discover::wait_for(PAIRING_SERVICE, |_| true, FIND_PAIRING_WAIT, &job.cancelled)?
                             .ok_or("Couldn't find the phone's pairing screen on the network. Keep \"Pair device with pairing code\" open on the phone and type the IP address & Port it shows, too.")?
                             .addr
@@ -467,7 +467,7 @@ fn pair_and_locate(job: &SetupJob, key: &AdbKey, with: PairWith) -> Result<Socke
     if let Some(addr) = manual_connect {
         return Ok(addr);
     }
-    job.step("Finding the phone's debugging port…");
+    job.step("Đang tìm cổng gỡ lỗi của điện thoại…");
     let found = discover::wait_for(
         CONNECT_SERVICE,
         |instance| guid.as_deref().is_none_or(|g| g == instance),
@@ -488,16 +488,16 @@ fn pair_with(
     addr: SocketAddr,
     secret: &str,
 ) -> Result<String, String> {
-    job.step(format!("Pairing with the phone at {}…", addr.ip()));
+    job.step(format!("Đang ghép nối điện thoại tại {}…", addr.ip()));
     let info = pair::pair(addr, secret, &key.pkcs8_der, &key.cert_der, &key.public_key_line)
         .map_err(|e| {
             if e.0.contains("wrong pairing code") {
-                "Pairing failed - the code didn't match. The code changes every time the pairing screen opens; use the one showing now.".to_string()
+                "Ghép nối thất bại - mã không khớp. Mã thay đổi mỗi lần mở màn hình ghép nối; hãy dùng mã hiện tại.".to_string()
             } else {
-                format!("Pairing failed: {e}")
+                format!("Ghép nối thất bại: {e}")
             }
         })?;
-    job.step("Paired.");
+    job.step("Đã ghép nối.");
     tracing::info!(
         "phone setup: paired, peer info type {} = {}",
         info.kind,
@@ -521,15 +521,15 @@ fn configure_phone(
     launcher_min_sdk: Option<i64>,
     extras: &SetupExtras,
 ) -> Result<bool, String> {
-    job.step(format!("Connecting to {addr}…"));
+    job.step(format!("Đang kết nối tới {addr}…"));
     let device = ADBTcpDevice::new_with_custom_private_key(addr, key_path)
-        .map_err(|e| format!("Couldn't connect to the phone: {e}"))?;
+        .map_err(|e| format!("Không thể kết nối điện thoại: {e}"))?;
     let shell = |command: &str| -> Result<String, String> {
         let mut out = Vec::new();
         let mut err = Vec::new();
         device
             .shell_command(command, Some(&mut out), Some(&mut err))
-            .map_err(|e| format!("the phone stopped answering: {e}"))?;
+            .map_err(|e| format!("điện thoại ngừng phản hồi: {e}"))?;
         out.extend_from_slice(&err);
         Ok(String::from_utf8_lossy(&out).trim().to_string())
     };
@@ -537,12 +537,12 @@ fn configure_phone(
     let model = shell("getprop ro.product.model")?;
     let release = shell("getprop ro.build.version.release")?;
     let sdk: i64 = shell("getprop ro.build.version.sdk")?.parse().unwrap_or(0);
-    job.step(format!("Connected to {model} (Android {release})."));
+    job.step(format!("Đã kết nối {model} (Android {release})."));
     if let Some(min_sdk) = launcher_min_sdk
         && sdk < min_sdk
     {
         return Err(format!(
-            "This phone has Android {release}, which is too old for Kids Launcher (it needs Android API level {min_sdk} or newer)."
+            "Điện thoại chạy Android {release}, quá cũ đối với Kids Launcher (yêu cầu Android API {min_sdk} trở lên)."
         ));
     }
 
@@ -550,7 +550,7 @@ fn configure_phone(
     let already_owner = owners.contains(LAUNCHER_PACKAGE);
     if !already_owner && owners.contains("admin=") {
         return Err(format!(
-            "Another app already manages this phone ({}). Factory reset the phone first.",
+            "Điện thoại đã được ứng dụng khác quản lý ({}). Cần khôi phục cài đặt gốc trước.",
             owners.lines().last().unwrap_or_default().trim()
         ));
     }
@@ -558,7 +558,7 @@ fn configure_phone(
         let accounts = account_count(&shell("dumpsys account")?);
         if accounts > 0 {
             return Err(format!(
-                "This phone has {accounts} account(s) signed in (usually Google). Android only lets an app take charge of a phone with no accounts on it: remove them under Settings → Passwords & accounts, or factory reset and skip signing in. You can sign in to Google again after setup."
+                "Điện thoại có {accounts} tài khoản đã đăng nhập (thường là Google). Android chỉ cho phép cấp quyền quản lý khi không có tài khoản: xóa chúng trong Cài đặt → Mật khẩu và tài khoản hoặc khôi phục cài đặt gốc và bỏ qua đăng nhập. Có thể đăng nhập Google lại sau khi thiết lập."
             ));
         }
     }
@@ -584,22 +584,22 @@ fn configure_phone(
             shell_quote(&previous)
         )
     });
-    installed.map_err(|e| format!("Installing Kids Launcher failed: {e}"))?;
+    installed.map_err(|e| format!("Cài đặt Kids Launcher thất bại: {e}"))?;
 
     if already_owner {
-        job.step("Kids Launcher was already in charge of this phone.");
+        job.step("Kids Launcher đã quản lý điện thoại này.");
     } else {
-        job.step("Putting Kids Launcher in charge of the phone…");
+        job.step("Đang cấp quyền quản lý điện thoại cho Kids Launcher…");
         let out = shell(&format!("dpm set-device-owner {ADMIN_COMPONENT}"))?;
         if !out.contains("Success") {
             return Err(format!(
-                "Android refused to put Kids Launcher in charge: {}",
+                "Android từ chối cấp quyền quản lý cho Kids Launcher: {}",
                 out.lines().next().unwrap_or_default()
             ));
         }
     }
 
-    job.step("Sending the server address and enrollment code to the launcher…");
+    job.step("Đang gửi địa chỉ máy chủ và mã đăng ký tới launcher…");
     let out = shell(&format!(
         "am start -n {SETUP_ACTIVITY} --es server_url {} --es tailscale_auth_key {} --es enrollment_code {}",
         shell_quote(&extras.server_url),
@@ -613,9 +613,9 @@ fn configure_phone(
 
     // Last, because turning wireless debugging off drops this connection.
     shell("settings put global development_settings_enabled 0")?;
-    job.step("Turned off Developer options.");
+    job.step("Đã tắt Tùy chọn nhà phát triển.");
     let _ = shell("settings put global adb_wifi_enabled 0");
-    job.step("Turned off Wireless debugging.");
+    job.step("Đã tắt Gỡ lỗi không dây.");
     Ok(auto_enroll)
 }
 

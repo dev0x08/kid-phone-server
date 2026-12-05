@@ -35,7 +35,7 @@ pub async fn show_journal(
         .ok()
         .flatten();
     let Some(device) = device else {
-        return (StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
 
     // One row per thread, its own most-recent entry, most-recently-active thread first -
@@ -59,8 +59,8 @@ pub async fn show_journal(
             |(thread_id, display_name, entry_type, body, last_occurred_at)| {
                 let preview = match entry_type.as_str() {
                     "MESSAGE" => body.unwrap_or_default(),
-                    "MEDIA" => "\u{1F4CE} Photo/video".to_string(),
-                    "CALL" => "\u{1F4DE} Call".to_string(),
+                    "MEDIA" => "\u{1F4CE} Ảnh/video".to_string(),
+                    "CALL" => "\u{1F4DE} Cuộc gọi".to_string(),
                     _ => String::new(),
                 };
                 JournalThreadSummary {
@@ -94,7 +94,7 @@ pub async fn show_journal(
 
     Html(
         DeviceJournalTemplate {
-            title: format!("{} - Conversations", device.name),
+            title: format!("{} - Cuộc trò chuyện", device.name),
             device,
             threads,
             selected_thread_id,
