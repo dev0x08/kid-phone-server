@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% if let Some(secs) = refresh %}<meta http-equiv="refresh" content="{{ secs }};url=/updates">{% endif %}
 {% include "partials/head.html" %}
@@ -8,7 +8,7 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Software updates</h1>
+        <h1>Cập nhật phần mềm</h1>
     </div>
 
     {% if let Some(m) = message %}
@@ -17,75 +17,75 @@
 
     {% if !on_box %}
     <div class="card">
-        <h2>Kids Device MDM</h2>
-        <p class="subtitle">Running version <strong>{{ app_version }}</strong>.</p>
-        <p class="subtitle">This server isn't running on a Box, so there's nothing here to update it with.
-        On a Box (github.com/siesta5787/pi2zeroserver), the Box keeps this app, its system and Tailscale up to date,
-        and this page shows and controls that.</p>
+        <h2>Quản lý thiết bị trẻ em</h2>
+        <p class="subtitle">Phiên bản đang chạy <strong>{{ app_version }}</strong>.</p>
+        <p class="subtitle">Máy chủ này không chạy trên Box nên không thể cập nhật tại đây.
+        Khi chạy trên Box (github.com/siesta5787/pi2zeroserver), Box duy trì ứng dụng, hệ thống và Tailscale ở phiên bản mới,
+        và trang này hiển thị, quản lý các bản cập nhật.</p>
     </div>
     {% else if let Some(e) = box_error %}
     <div class="card">
-        <h2>Kids Device MDM</h2>
-        <p class="subtitle">Running version <strong>{{ app_version }}</strong>.</p>
-        <div class="error">Couldn't get the update status from the Box right now: {{ e }}</div>
-        <p class="subtitle">Try again in a minute. The Box's own page is at <a href="/_system/">/_system/</a>.</p>
+        <h2>Quản lý thiết bị trẻ em</h2>
+        <p class="subtitle">Phiên bản đang chạy <strong>{{ app_version }}</strong>.</p>
+        <div class="error">Hiện không lấy được trạng thái cập nhật từ Box: {{ e }}</div>
+        <p class="subtitle">Thử lại sau một phút. Trang riêng của Box tại <a href="/_system/">/_system/</a>.</p>
     </div>
     {% else if let Some(s) = status %}
 
     <div class="card">
-        <h2>Kids Device MDM</h2>
-        <p class="subtitle">Running version <strong>{{ app_version }}</strong>.</p>
+        <h2>Quản lý thiết bị trẻ em</h2>
+        <p class="subtitle">Phiên bản đang chạy <strong>{{ app_version }}</strong>.</p>
         {% if s.app.progress.state == "downloading" %}
-            <div class="success">Downloading version {% if let Some(v) = s.app.progress.version %}{{ v }}{% endif %}{% if let Some(p) = s.app.progress.percent %}: {{ p }}%{% endif %}</div>
+            <div class="success">Đang tải phiên bản {% if let Some(v) = s.app.progress.version %}{{ v }}{% endif %}{% if let Some(p) = s.app.progress.percent %}: {{ p }}%{% endif %}</div>
         {% else if s.app.progress.state == "installing" || s.app.progress.state == "checking" %}
-            <div class="success">Installing{% if let Some(v) = s.app.progress.version %} version {{ v }}{% endif %}&hellip; the app restarts by itself.</div>
+            <div class="success">Đang cài đặt{% if let Some(v) = s.app.progress.version %} phiên bản {{ v }}{% endif %}&hellip; ứng dụng tự khởi động lại.</div>
         {% else if s.app.progress.state == "failed" %}
-            <div class="error">The last app update didn't go through{% if let Some(e) = s.app.progress.error %}: {{ e }}{% endif %}. The previous version and its data were kept.</div>
+            <div class="error">Lần cập nhật ứng dụng cuối thất bại{% if let Some(e) = s.app.progress.error %}: {{ e }}{% endif %}. Phiên bản trước và dữ liệu đã được giữ nguyên.</div>
         {% endif %}
         {% if s.app.update_available %}
             {% if let Some(latest) = s.app.latest %}
-            <div class="success">A new version is available: <strong>{{ latest }}</strong>{% if s.app.testing %} (test version){% endif %}</div>
+            <div class="success">Có phiên bản mới: <strong>{{ latest }}</strong>{% if s.app.testing %} (bản thử nghiệm){% endif %}</div>
             {% endif %}
             {% if !s.app.progress.busy() %}
             <details>
-                <summary class="button" style="display:inline-block; cursor:pointer; list-style:none;">Update the app&hellip;</summary>
+                <summary class="button" style="display:inline-block; cursor:pointer; list-style:none;">Cập nhật ứng dụng&hellip;</summary>
                 <form method="post" action="/updates/app" style="margin-top:8px;">
-                    <div class="error" style="margin-bottom:8px;">The app restarts on the new version, which takes about a minute. If it doesn't start, the Box puts the previous version and its data back by itself.</div>
-                    <button type="submit">Yes, update now</button>
+                    <div class="error" style="margin-bottom:8px;">Ứng dụng khởi động lại với phiên bản mới trong khoảng một phút. Nếu không khởi động được, Box tự khôi phục phiên bản trước và dữ liệu.</div>
+                    <button type="submit">Có, cập nhật ngay</button>
                 </form>
             </details>
             {% endif %}
         {% else if let Some(err) = s.app.check_error %}
-            <p class="subtitle">Couldn't check for app updates: {{ err }}</p>
+            <p class="subtitle">Không thể kiểm tra cập nhật ứng dụng: {{ err }}</p>
         {% else if s.app.latest.is_some() %}
-            <p class="subtitle">The app is up to date.</p>
+            <p class="subtitle">Ứng dụng đã ở phiên bản mới nhất.</p>
         {% endif %}
     </div>
 
     <div class="card">
-        <h2>System</h2>
-        <p class="subtitle">The Box's operating system: version <strong>{{ s.os.version }}</strong>.</p>
+        <h2>Hệ thống</h2>
+        <p class="subtitle">Hệ điều hành Box: phiên bản <strong>{{ s.os.version }}</strong>.</p>
         {% if s.os.install.state == "running" %}
-            <div class="success">Installing a system update{% if let Some(p) = s.os.install.percent %}: {{ p }}%{% endif %}{% if let Some(step) = s.os.install.step %} ({{ step }}){% endif %}. Everything keeps working meanwhile.</div>
+            <div class="success">Đang cài bản cập nhật hệ thống{% if let Some(p) = s.os.install.percent %}: {{ p }}%{% endif %}{% if let Some(step) = s.os.install.step %} ({{ step }}){% endif %}. Hệ thống vẫn hoạt động trong lúc cài.</div>
         {% else if s.restart_needed %}
-            <div class="success">A system update is installed. Restart the Box to start using it (about two minutes without the app).</div>
+            <div class="success">Đã cài bản cập nhật hệ thống. Khởi động lại Box để sử dụng (ứng dụng tạm ngừng khoảng hai phút).</div>
             <form method="post" action="/updates/restart">
-                <button type="submit">Restart now</button>
+                <button type="submit">Khởi động lại ngay</button>
             </form>
         {% else %}
             {% if s.os.install.state == "failed" %}
-            <div class="error">The last system update didn't install{% if let Some(e) = s.os.install.error %}: {{ e }}{% endif %}. Nothing was changed.</div>
+            <div class="error">Lần cập nhật hệ thống cuối không cài được{% if let Some(e) = s.os.install.error %}: {{ e }}{% endif %}. Không có thay đổi nào.</div>
             {% endif %}
             {% if s.os.update_available %}
                 {% if let Some(latest) = s.os.latest %}
-                <div class="success">A system update is available: <strong>{{ latest }}</strong>{% if s.os.testing %} (test version){% endif %}</div>
+                <div class="success">Có bản cập nhật hệ thống: <strong>{{ latest }}</strong>{% if s.os.testing %} (bản thử nghiệm){% endif %}</div>
                 {% endif %}
                 <form method="post" action="/updates/system">
-                    <button type="submit" class="button-small">Install the system update</button>
+                    <button type="submit" class="button-small">Cài bản cập nhật hệ thống</button>
                 </form>
-                <p class="hint">It installs into the Box's spare copy while everything keeps running, then needs a restart. If the new system ever fails to start, the Box goes back to the old one by itself.</p>
+                <p class="hint">Bản cập nhật được cài vào bản sao dự phòng của Box trong khi hệ thống vẫn chạy, sau đó cần khởi động lại. Nếu hệ thống mới không khởi động được, Box tự quay về bản cũ.</p>
             {% else if s.os.latest.is_some() %}
-                <p class="subtitle">The system is up to date.</p>
+                <p class="subtitle">Hệ thống đã ở phiên bản mới nhất.</p>
             {% endif %}
         {% endif %}
     </div>
@@ -93,69 +93,69 @@
     <div class="card">
         <h2>Tailscale</h2>
         <p class="subtitle">
-        {% if let Some(v) = s.tailscale.version %}Version <strong>{{ v }}</strong>{% else %}Version unknown{% endif %}
-        {% if let Some(name) = s.tailscale.dns_name %} &middot; connected as <strong>{{ name }}</strong>{% else if let Some(state) = s.tailscale.backend_state %} &middot; {{ state }}{% endif %}
+        {% if let Some(v) = s.tailscale.version %}Phiên bản <strong>{{ v }}</strong>{% else %}Không rõ phiên bản{% endif %}
+        {% if let Some(name) = s.tailscale.dns_name %} &middot; kết nối với tên <strong>{{ name }}</strong>{% else if let Some(state) = s.tailscale.backend_state %} &middot; {{ state }}{% endif %}
         </p>
         {% if s.tailscale.progress.state == "checking" %}
-            <p class="subtitle">Checking for a newer version&hellip;</p>
+            <p class="subtitle">Đang kiểm tra phiên bản mới&hellip;</p>
         {% else if s.tailscale.progress.state == "downloading" || s.tailscale.progress.state == "installing" %}
-            <div class="success">Updating Tailscale{% if let Some(v) = s.tailscale.progress.version %} to {{ v }}{% endif %}{% if let Some(p) = s.tailscale.progress.percent %}: {{ p }}%{% endif %}&hellip;</div>
+            <div class="success">Đang cập nhật Tailscale{% if let Some(v) = s.tailscale.progress.version %} lên {{ v }}{% endif %}{% if let Some(p) = s.tailscale.progress.percent %}: {{ p }}%{% endif %}&hellip;</div>
         {% else %}
             {% if s.tailscale.progress.state == "updated" %}
-            <div class="success">Updated Tailscale{% if let Some(v) = s.tailscale.progress.version %} to {{ v }}{% endif %}.</div>
+            <div class="success">Đã cập nhật Tailscale{% if let Some(v) = s.tailscale.progress.version %} lên {{ v }}{% endif %}.</div>
             {% else if s.tailscale.progress.state == "up_to_date" %}
-            <p class="subtitle">Tailscale is the latest version.</p>
+            <p class="subtitle">Tailscale đã ở phiên bản mới nhất.</p>
             {% else if s.tailscale.progress.state == "failed" %}
-            <div class="error">Tailscale wasn't updated{% if let Some(e) = s.tailscale.progress.error %}: {{ e }}{% endif %}</div>
+            <div class="error">Chưa cập nhật Tailscale{% if let Some(e) = s.tailscale.progress.error %}: {{ e }}{% endif %}</div>
             {% endif %}
             <form method="post" action="/updates/tailscale">
-                <button type="submit" class="button-small button-secondary">Check for a Tailscale update</button>
+                <button type="submit" class="button-small button-secondary">Kiểm tra cập nhật Tailscale</button>
             </form>
         {% endif %}
     </div>
 
     <div class="card">
-        <h2>Checking for updates</h2>
+        <h2>Kiểm tra cập nhật</h2>
         {% if s.checking %}
-            <p class="subtitle">Checking now&hellip;</p>
+            <p class="subtitle">Đang kiểm tra&hellip;</p>
         {% else %}
             {% if let Some(when) = checked_at %}
-            <p class="subtitle">Last checked {{ when }}. The Box checks by itself about twice a day.</p>
+            <p class="subtitle">Lần kiểm tra cuối: {{ when }}. Box tự kiểm tra khoảng hai lần mỗi ngày.</p>
             {% endif %}
             {% if let Some(err) = s.check_error %}
-            <p class="subtitle">The last check didn't work: {{ err }}</p>
+            <p class="subtitle">Lần kiểm tra cuối thất bại: {{ err }}</p>
             {% endif %}
             <form method="post" action="/updates/check">
-                <button type="submit" class="button-small">Check now</button>
+                <button type="submit" class="button-small">Kiểm tra ngay</button>
             </form>
         {% endif %}
     </div>
 
     <div class="card">
-        <h2>Automatic updates</h2>
+        <h2>Cập nhật tự động</h2>
         {% if let Some(auto) = s.auto_updates %}
             {% if auto.enabled %}
-            <p class="subtitle">The Box installs system and Tailscale updates by itself at night (2&ndash;5 am{% if let Some(tz) = auto.timezone %}, {{ tz }} time{% endif %}), restarting if needed. App updates wait for you, here.</p>
+            <p class="subtitle">Box tự cài bản cập nhật hệ thống và Tailscale vào ban đêm (2&ndash;5 giờ sáng{% if let Some(tz) = auto.timezone %}, giờ {{ tz }}{% endif %}), khởi động lại nếu cần. Bản cập nhật ứng dụng chờ bạn duyệt tại đây.</p>
             {% else %}
-            <p class="subtitle">Automatic updates are turned off on the Box: install updates from this page.</p>
+            <p class="subtitle">Cập nhật tự động are turned off on the Box: install updates from this page.</p>
             {% endif %}
             {% if auto.testing %}
-            <p class="subtitle">This Box gets <strong>test versions</strong> early.</p>
+            <p class="subtitle">Box này nhận <strong>bản thử nghiệm</strong> sớm.</p>
             {% endif %}
         {% endif %}
         {% if let Some(last) = s.last_night %}
-            <p class="subtitle">Last night's run ({{ last.date }}): {{ last.summary }}</p>
+            <p class="subtitle">Lần chạy đêm qua ({{ last.date }}): {{ last.summary }}</p>
         {% endif %}
-        <p class="hint">Change this, the time zone, or test versions on the Box's own page: <a href="/_system/">/_system/</a> (it has its own password).</p>
+        <p class="hint">Change this, the time zone, or bản thử nghiệm on the Box's own page: <a href="/_system/">/_system/</a> (có mật khẩu riêng).</p>
     </div>
 
     <div class="card">
-        <h2>Restart</h2>
+        <h2>Khởi động lại</h2>
         <details>
-            <summary class="button-small button-secondary" style="display:inline-block; cursor:pointer;">Restart the Box&hellip;</summary>
+            <summary class="button-small button-secondary" style="display:inline-block; cursor:pointer;">Khởi động lại Box&hellip;</summary>
             <form method="post" action="/updates/restart" style="margin-top:8px;">
-                <div class="error" style="margin-bottom:8px;">The app is unreachable for a minute or two while the Box restarts.</div>
-                <button type="submit" class="button-small button-danger">Yes, restart now</button>
+                <div class="error" style="margin-bottom:8px;">Không thể truy cập ứng dụng trong khoảng một đến hai phút khi Box khởi động lại.</div>
+                <button type="submit" class="button-small button-danger">Có, khởi động lại ngay</button>
             </form>
         </details>
     </div>

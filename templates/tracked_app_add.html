@@ -1,50 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
 <body>
 {% include "partials/app_header.html" %}
 <main class="container container-narrow">
-    <h1>Add an app</h1>
-    <p class="subtitle">Either watch a GitHub repo's Releases for a new APK and push it to devices automatically, or upload APKs yourself whenever a new version is ready. Both work the same way once set up - devices get updates either way, silently.</p>
+    <h1>Thêm ứng dụng</h1>
+    <p class="subtitle">Theo dõi bản phát hành GitHub để tự gửi APK mới tới thiết bị hoặc tự tải APK lên khi có phiên bản mới. Sau khi thiết lập, cả hai cách đều tự cập nhật thiết bị.</p>
     <form method="post" action="/apps/tracked/new">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" placeholder="e.g. Tailscale" required autofocus>
+        <label for="name">Tên</label>
+        <input type="text" id="name" name="name" placeholder="Ví dụ: Tailscale" required autofocus>
 
-        <label for="package_name">Android package name (optional)</label>
-        <input type="text" id="package_name" name="package_name" placeholder="e.g. com.tailscale.ipn">
-        <p class="hint">Not required - devices install whatever APK is in the release, and Android determines the real package from the APK itself. Only useful here for your own reference.</p>
+        <label for="package_name">Tên package Android (tùy chọn)</label>
+        <input type="text" id="package_name" name="package_name" placeholder="Ví dụ: com.tailscale.ipn">
+        <p class="hint">Không bắt buộc. Thiết bị cài APK trong bản phát hành và Android tự xác định package thực tế từ APK. Trường này chỉ để tham khảo.</p>
 
         <label class="checkbox-row">
             <input type="radio" name="source_type" value="github" checked onchange="document.getElementById('source_github_fields').style.display='';">
-            Track a GitHub repo's Releases
+            Theo dõi bản phát hành của repo GitHub
         </label>
         <label class="checkbox-row">
             <input type="radio" name="source_type" value="manual" onchange="document.getElementById('source_github_fields').style.display='none';">
-            I'll upload APKs myself
+            Tôi sẽ tự tải APK lên
         </label>
 
         <div id="source_github_fields">
-            <label for="github_repo">GitHub repo</label>
-            <input type="text" id="github_repo" name="github_repo" placeholder="e.g. tailscale/tailscale-android">
+            <label for="github_repo">Repository GitHub</label>
+            <input type="text" id="github_repo" name="github_repo" placeholder="Ví dụ: tailscale/tailscale-android">
 
-            <label for="asset_pattern">Asset filename filter (optional)</label>
-            <input type="text" id="asset_pattern" name="asset_pattern" placeholder="Leave blank to use the first .apk found">
-            <p class="hint">Only needed if a release has more than one APK (e.g. per architecture) - the first asset whose filename contains this text is used.</p>
+            <label for="asset_pattern">Bộ lọc tên tệp (tùy chọn)</label>
+            <input type="text" id="asset_pattern" name="asset_pattern" placeholder="Để trống để dùng tệp .apk đầu tiên">
+            <p class="hint">Chỉ cần khi bản phát hành có nhiều APK (ví dụ theo kiến trúc). Tệp đầu tiên có tên chứa nội dung này sẽ được dùng.</p>
 
             <label class="checkbox-row">
                 <input type="checkbox" name="include_prereleases" value="on">
-                Include pre-releases
+                Bao gồm bản phát hành thử nghiệm
             </label>
-            <p class="hint">Needed for a repo that only ever publishes to a rolling/pre-release tag (like this project's own launcher) - otherwise a repo with no full releases will never be found.</p>
+            <p class="hint">Cần thiết với repo chỉ phát hành qua nhãn liên tục hoặc thử nghiệm (như launcher của dự án này); nếu không sẽ không tìm thấy bản phát hành.</p>
 
-            <label for="hold_days">Wait before updating phones (days)</label>
+            <label for="hold_days">Thời gian chờ trước khi cập nhật điện thoại (ngày)</label>
             <input type="number" id="hold_days" name="hold_days" min="0" max="30" value="2">
-            <p class="hint">Each new release waits this long before going to phones, so a broken or bad release has time to be noticed and pulled. Set 0 for your own apps. The first release, and any release that changes signing key or asks for new access, always waits for your review.</p>
+            <p class="hint">Mỗi bản phát hành mới chờ khoảng thời gian này trước khi gửi tới điện thoại, để có thời gian phát hiện và thu hồi bản lỗi. Đặt 0 cho ứng dụng của bạn. Bản đầu tiên và mọi bản thay đổi khóa ký hoặc yêu cầu quyền mới luôn cần bạn xét duyệt.</p>
         </div>
 
-        <button type="submit">Add app</button>
+        <button type="submit">Thêm ứng dụng</button>
     </form>
 </main>
 </body>

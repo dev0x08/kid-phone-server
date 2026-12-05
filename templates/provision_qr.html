@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,44 +7,44 @@
 {% include "partials/app_header.html" %}
 <main class="container container-narrow">
     <div class="page-header">
-        <h1>Provision {{ device.name }}</h1>
+        <h1>Thiết lập {{ device.name }}</h1>
     </div>
-    <p class="subtitle">This QR code carries a fresh one-shot enrollment code for this device, plus your server URL and Tailscale key from <a href="/settings/provisioning">Provisioning settings</a> - scanning it does setup and enrollment in one step. It goes stale the moment you leave this page or generate another one, same as a plain enrollment code.</p>
+    <p class="subtitle">Mã QR chứa mã đăng ký mới dùng một lần cho thiết bị này cùng URL máy chủ và khóa Tailscale từ <a href="/settings/provisioning">Cài đặt thiết bị</a> - quét mã để thiết lập và đăng ký trong một bước. Mã hết hiệu lực khi rời trang hoặc tạo mã mới, giống mã đăng ký thông thường.</p>
 
     <div class="card">
-        <p><strong>Easier and more reliable:</strong> <a href="/devices/{{ device.id }}/setup">set this phone up over Wi-Fi</a> instead. Some phones' setup wizards (Google devices on Android 16, GrapheneOS) refuse the QR code below.</p>
+        <p><strong>Đơn giản và đáng tin cậy hơn:</strong> <a href="/devices/{{ device.id }}/setup">thiết lập điện thoại qua Wi-Fi</a> . Trình thiết lập của một số điện thoại (thiết bị Google chạy Android 16, GrapheneOS) không chấp nhận mã QR bên dưới.</p>
     </div>
 
     {% if missing_server_url %}
     <div class="card" style="border-color:#dc2626;">
-        <p><strong>No server URL configured yet.</strong> Set one on the <a href="/settings/provisioning">Provisioning settings</a> page first, or this QR code won't be able to auto-enroll the device - you'd still need to type it in by hand afterward.</p>
+        <p><strong>Chưa cấu hình URL máy chủ.</strong> Thiết lập tại <a href="/settings/provisioning">Cài đặt thiết bị</a> trước, nếu không mã QR sẽ không thể tự đăng ký thiết bị và bạn phải nhập thủ công sau đó.</p>
     </div>
     {% endif %}
 
     <div class="card">
-        <h2>Two ways to scan it</h2>
+        <h2>Hai cách quét mã</h2>
         <ol>
-            <li><strong>Stock Android / most custom ROMs (not GrapheneOS):</strong> factory reset (or use a device fresh out of the box), tap the same spot on the Welcome screen 6 times, then scan. Setup downloads and installs the launcher, sets it as device owner, and applies the server URL/Tailscale key/enrollment code automatically - no other steps.</li>
-            <li><strong>GrapheneOS, or anywhere the flow above isn't available:</strong> set up the device and grant Device Owner via <code>adb shell dpm set-device-owner</code> as usual, then open the launcher's Settings and use "Scan setup QR" - same code, same result, just triggered from inside the app instead of Android's own setup wizard.</li>
+            <li><strong>Android gốc / hầu hết ROM tùy chỉnh (trừ GrapheneOS):</strong> khôi phục cài đặt gốc (hoặc dùng thiết bị mới), nhấn cùng một vị trí trên màn hình Chào mừng 6 lần rồi quét mã. Trình thiết lập tải và cài launcher, đặt làm chủ sở hữu thiết bị và tự áp dụng URL máy chủ, khóa Tailscale và mã đăng ký.</li>
+            <li><strong>GrapheneOS hoặc thiết bị không hỗ trợ cách trên:</strong> thiết lập thiết bị và cấp quyền Device Owner qua <code>adb shell dpm set-device-owner</code> như thông thường, sau đó mở Cài đặt launcher và chọn "Quét QR thiết lập" - cùng mã và kết quả nhưng thực hiện trong ứng dụng thay vì trình thiết lập Android.</li>
         </ol>
     </div>
 
     <div class="card">
-        <h2>WiFi (optional, native flow only)</h2>
-        <p class="subtitle">Only used by the stock-Android zero-touch flow, to join a network before the launcher downloads. Ignored by the in-app scanner, since the device is already online by that point.</p>
+        <h2>Wi-Fi (tùy chọn, chỉ dùng khi thiết lập gốc)</h2>
+        <p class="subtitle">Chỉ dùng khi thiết lập tự động trên Android gốc để kết nối mạng trước khi tải launcher. Trình quét trong ứng dụng bỏ qua vì thiết bị đã trực tuyến.</p>
         <form method="get" action="/devices/{{ device.id }}/provision">
-            <label for="wifi_ssid">Network name (SSID)</label>
+            <label for="wifi_ssid">Tên mạng (SSID)</label>
             <input type="text" id="wifi_ssid" name="wifi_ssid" value="{{ wifi_ssid }}" autocomplete="off">
 
-            <label for="wifi_password">Password</label>
+            <label for="wifi_password">Mật khẩu</label>
             <input type="text" id="wifi_password" name="wifi_password" autocomplete="off">
 
-            <button type="submit">Regenerate QR code</button>
+            <button type="submit">Tạo lại mã QR</button>
         </form>
     </div>
 
     <div class="card">
-        <h2>Scan this</h2>
+        <h2>Quét mã này</h2>
         <div class="qr-code">{{ qr_svg|safe }}</div>
     </div>
 </main>
