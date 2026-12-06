@@ -4,23 +4,30 @@
 {% include "partials/head.html" %}
 </head>
 <body class="auth-page">
-    <div class="card">
-        <h1>Quản lý thiết bị trẻ em</h1>
-        <p class="subtitle">Đăng nhập để quản lý điện thoại của trẻ</p>
-
+<main class="auth-layout">
+    <section class="auth-side">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.8 6.5v5.3c0 4.9 3.1 7.9 8.2 10 5.1-2.1 8.2-5.1 8.2-10V6.5L12 3Z"/><path d="m8.5 12 2.3 2.4 4.7-5"/></svg></span><span class="brand-copy"><strong>KidSpace</strong><small>Quản lý thiết bị</small></span></div>
+        <div class="auth-message"><h2>Thói quen số lành mạnh, mỗi ngày.</h2><p>Một không gian để phụ huynh quản lý thời gian sử dụng và lựa chọn ứng dụng phù hợp cho gia đình.</p></div>
+        <div class="auth-footer">Dành cho phụ huynh và người quản lý được ủy quyền.</div>
+    </section>
+    <section class="card">
+        <span class="page-eyebrow">Không gian phụ huynh</span>
+        <h1>Đăng nhập</h1>
+        <p class="subtitle">Đăng nhập để quản lý điện thoại của trẻ.</p>
         {% if let Some(e) = error %}
-        <div class="error">{{ e }}</div>
+        <div class="error" role="alert">{{ e }}</div>
         {% endif %}
-
         <form method="post" action="/login">
             <label for="username">Tên đăng nhập</label>
-            <input type="text" id="username" name="username" autocomplete="username" required autofocus>
-
+            <input type="text" id="username" name="username" autocomplete="username" required autofocus placeholder="Nhập tên đăng nhập">
             <label for="password">Mật khẩu</label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required>
-
+            <div class="auth-password">
+                <input type="password" id="password" name="password" autocomplete="current-password" required placeholder="Nhập mật khẩu">
+                <button class="password-toggle" type="button" data-password-toggle="password" aria-controls="password" aria-pressed="false" hidden>Hiện</button>
+            </div>
             <button type="submit">Đăng nhập</button>
         </form>
-    </div>
+    </section>
+</main>
 </body>
 </html>

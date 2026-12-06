@@ -137,7 +137,12 @@ pub async fn manual_signin(
 pub async fn test_connection(State(state): State<AppState>) -> impl IntoResponse {
     match play::test(&state).await {
         Ok(()) => {
-            render_settings(&state, "Google Play đang hoạt động.".to_string(), String::new()).await
+            render_settings(
+                &state,
+                "Google Play đang hoạt động.".to_string(),
+                String::new(),
+            )
+            .await
         }
         Err(e) => render_settings(&state, String::new(), e).await,
     }

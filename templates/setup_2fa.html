@@ -4,12 +4,13 @@
 {% include "partials/head.html" %}
 </head>
 <body class="auth-page">
-    <div class="card">
+    <main class="card" id="main-content">
+        <div class="auth-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6.5v5c0 5 3 8 8 10 5-2 8-5 8-10v-5L12 3Z"/><path d="m8 12 3 3 5-6"/></svg></span>KidSpace</div>
         <h1>Thiết lập xác thực hai lớp</h1>
         <p class="subtitle">Quét bằng ứng dụng xác thực (Google Authenticator, Authy, 1Password...) rồi nhập mã 6 chữ số được hiển thị.</p>
 
         {% if let Some(e) = error %}
-        <div class="error">{{ e }}</div>
+        <div class="error" role="alert">{{ e }}</div>
         {% endif %}
 
         <div class="qr-code">
@@ -25,6 +26,6 @@
 
             <button type="submit">Xác minh và bật</button>
         </form>
-    </div>
+    </main>
 </body>
 </html>

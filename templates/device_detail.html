@@ -5,13 +5,20 @@
 </head>
 <body>
 {% include "partials/app_header.html" %}
-<main class="container">
+<main class="container device-detail" id="main-content">
+    <a class="back-link" href="/devices">← Tất cả thiết bị</a>
     <div class="page-header">
         <h1>{{ device.name }}</h1>
     </div>
+    <nav class="section-navigation" aria-label="Các mục trên trang">
+        <a href="#overview">Tổng quan</a>
+        {% if device.enrollment_code.is_none() %}<a href="#app-groups">Nhóm ứng dụng</a>{% endif %}
+        <a href="#device-schedule">Lịch sử dụng</a><a href="#device-apps">Ứng dụng</a><a href="#device-policy">Chính sách</a>
+    </nav>
+    <div class="detail-grid">
 
     {% if let Some(code) = device.enrollment_code %}
-    <div class="card enrollment-card">
+    <div class="card enrollment-card wide-card" id="overview">
         <h2>Chưa đăng ký</h2>
         <p><a href="/devices/{{ device.id }}/setup" class="button">Thiết lập qua Wi-Fi</a></p>
         <p class="subtitle">Cách đơn giản nhất: máy chủ cài Kids Launcher trên điện thoại và đăng ký thiết bị. Nếu Kids Launcher đã quản lý điện thoại, hãy mở Cài đặt và nhập mã này:</p>
@@ -23,7 +30,7 @@
         <a href="/devices/{{ device.id }}/provision" class="button-small">Thiết lập bằng mã QR</a>
     </div>
     {% else %}
-    <div class="card">
+    <div class="card" id="overview">
         <h2>Trạng thái</h2>
         {% if let Some(status) = latest_status %}
         <p>Trạng thái khóa: <strong>{{ lock_state_label }}</strong></p>
@@ -64,7 +71,7 @@
         </form>
     </div>
 
-    <div class="card" id="app-groups">
+    <div class="card wide-card" id="app-groups">
         <h2>Nhóm ứng dụng</h2>
         {% if app_groups.is_empty() %}
         <p class="subtitle">Gom ứng dụng thành nhóm, ví dụ Xem video hoặc Trò chơi, để đặt giới hạn thời gian mỗi ngày và khung giờ dùng chung, hoặc tạm dừng cả nhóm. Ứng dụng vẫn được cài đặt nhưng không mở được khi nhóm bị chặn.</p>
@@ -102,7 +109,7 @@
     </div>
     {% endif %}
 
-    <div class="card">
+    <div class="card" id="device-schedule">
         <h2>Lịch sử dụng</h2>
         <p class="subtitle">Thiết bị tuân theo lịch mặc định chung trừ khi được đặt lịch riêng.</p>
         <a href="/schedules?device={{ device.id }}" class="button-small">Cấu hình lịch</a>
@@ -126,7 +133,7 @@
         <a href="/devices/{{ device.id }}/browser-history" class="button-small">Xem lịch sử</a>
     </div>
 
-    <div class="card">
+    <div class="card wide-card" id="device-apps">
         <h2>Ứng dụng</h2>
         <p class="subtitle">Mọi ứng dụng hiện có trên thiết bị cùng các ứng dụng chưa cài trong <a href="/apps">danh mục ứng dụng</a>. Chọn ứng dụng đã cài để cho phép; chọn ứng dụng chưa cài để cài đặt và cho phép. Bỏ chọn để chặn và gỡ cài đặt, trừ ứng dụng hệ thống không thể gỡ. Mỗi ô chọn được lưu ngay, không cần nút Lưu riêng.</p>
         {% if apps.is_empty() %}
@@ -165,7 +172,7 @@
     {# Live install progress (no full reloads): static/progress.js polls this device's reported
        install status while an app is being installed or waiting to be. #}
 
-    <form method="post" action="/devices/{{ device.id }}/policy" class="card">
+    <form method="post" action="/devices/{{ device.id }}/policy" class="card wide-card" id="device-policy">
         <h2>Điều khiển nhanh (vuốt sang trái)</h2>
         <p class="subtitle">Các điều khiển này xuất hiện khi trẻ vuốt sang trái từ màn hình chính. Đây là cách sử dụng điều khiển thay cho bảng Cài đặt nhanh của Android, vì bảng đó không thể được kiểm soát hoàn toàn và ứng dụng bên thứ ba có thể thêm ô điều khiển riêng.</p>
         <label class="checkbox-row">
@@ -242,7 +249,7 @@
         <p class="subtitle">Điện thoại đã khôi phục cài đặt gốc? <a href="/devices/{{ device.id }}/setup">Thiết lập lại qua Wi-Fi</a>.</p>
     </div>
 
-    <div class="card">
+    <div class="card wide-card">
         <details>
             <summary class="button-danger" style="display:inline-block; cursor:pointer; list-style:none;">Xóa thiết bị này&hellip;</summary>
             <form method="post" action="/devices/{{ device.id }}/delete" style="margin-top:12px;">
@@ -250,6 +257,7 @@
                 <button type="submit" class="button-danger">Có, xóa {{ device.name }}</button>
             </form>
         </details>
+    </div>
     </div>
 </main>
 </body>

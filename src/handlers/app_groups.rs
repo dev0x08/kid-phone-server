@@ -557,7 +557,10 @@ mod tests {
         g.usage_day = Some("2026-11-16".to_string());
         g.usage_reported_at = Some("2026-11-16 15:40:00".to_string());
         let s = &summaries(&[g], 0, "2026-11-16")[0];
-        assert_eq!(s.rules_label, "2 ứng dụng · 1 giờ mỗi ngày · 15:00 đến 20:00");
+        assert_eq!(
+            s.rules_label,
+            "2 ứng dụng · 1 giờ mỗi ngày · 15:00 đến 20:00"
+        );
         assert_eq!(s.usage_label, "Đã dùng 35 phút/1 giờ hôm nay");
         assert_eq!(s.status_label, "Có thể sử dụng");
         assert!(!s.blocked && !s.has_override);
@@ -569,8 +572,14 @@ mod tests {
         g.used_minutes = Some(10);
         g.usage_day = Some("2026-11-15".to_string());
         let s = &summaries(&[g], 0, "2026-11-16")[0];
-        assert_eq!(s.rules_label, "2 ứng dụng · chưa đặt giới hạn hoặc khung giờ");
-        assert_eq!(s.usage_label, "Đã dùng 10 phút vào 2026-11-15 (báo cáo cuối)");
+        assert_eq!(
+            s.rules_label,
+            "2 ứng dụng · chưa đặt giới hạn hoặc khung giờ"
+        );
+        assert_eq!(
+            s.usage_label,
+            "Đã dùng 10 phút vào 2026-11-15 (báo cáo cuối)"
+        );
     }
 
     #[test]

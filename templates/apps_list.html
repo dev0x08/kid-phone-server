@@ -7,22 +7,25 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Ứng dụng</h1>
+        <h1>Danh mục ứng dụng</h1><div class="admin-actions">
         <a href="/apps/tracked/new" class="button-small">Thêm ứng dụng</a>
         <a href="/apps/play/new" class="button-small button-secondary">Thêm từ Google Play</a>
+        </div>
     </div>
+    <p class="subtitle page-intro">Quản lý các bản phát hành và ứng dụng được phụ huynh lựa chọn cho thiết bị.</p>
 
     {% if review_count > 0 %}
     <div class="error">{{ review_count }} ứng dụng có bản phát hành đang chờ bạn xem xét.</div>
     {% endif %}
 
     {% if tracked.is_empty() %}
-    <p class="empty-state">Chưa có ứng dụng. Hãy thêm ứng dụng để bắt đầu.</p>
+    <div class="empty-panel"><span class="device-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><h2>Chưa có ứng dụng</h2><p class="subtitle">Thêm ứng dụng để tạo danh mục quản lý.</p><a href="/apps/tracked/new" class="button">+ Thêm ứng dụng</a></div>
     {% else %}
-    <div class="device-list">
+    <div class="list-tools"><label for="app-search">Tìm ứng dụng</label><input type="search" id="app-search" data-list-search="app-list" data-empty-result="no-apps" placeholder="Tên hoặc phiên bản..." autocomplete="off"></div>
+    <div class="device-list" id="app-list">
         {% for app in tracked %}
         <a class="device-card" href="/apps/tracked/{{ app.id }}">
-            <span class="device-name">{{ app.name }}{% if app.is_launcher %} &middot; Màn hình chính{% endif %}</span>
+            <span class="device-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span class="device-copy"><span class="device-name">{{ app.name }}{% if app.is_launcher %} &middot; Màn hình chính{% endif %}</span>
             <span class="device-status">
                 {% if app.needs_review() %}
                 <strong>Cần bạn xem xét</strong> &middot;
@@ -34,10 +37,11 @@
                 {% else %}
                 Chưa phát hành
                 {% endif %}
-            </span>
+            </span></span><span class="card-arrow" aria-hidden="true">›</span>
         </a>
         {% endfor %}
     </div>
+    <p id="no-apps" class="empty-state" role="status" hidden>Không tìm thấy ứng dụng phù hợp.</p>
     {% endif %}
 </main>
 </body>

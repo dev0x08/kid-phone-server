@@ -6,12 +6,14 @@
 <body>
 {% include "partials/app_header.html" %}
 <main class="container container-narrow">
+    <a class="back-link" href="/devices">← Tất cả thiết bị</a>
     <h1>Thêm thiết bị</h1>
-    <form method="post" action="/devices/new">
+    <p class="subtitle page-intro">Đặt tên dễ nhận biết cho điện thoại cần quản lý.</p>
+    <form method="post" action="/devices/new" class="card">
         <label for="name">Bạn muốn đặt tên điện thoại này là gì?</label>
         <input type="text" id="name" name="name" placeholder="Ví dụ: Điện thoại của bé" required autofocus>
 
-        <button type="submit">Tạo thiết bị</button>
+        <div class="admin-actions"><button type="submit">Tạo thiết bị</button><a class="button button-secondary" href="/devices">Hủy</a></div>
     </form>
 </main>
 </body>

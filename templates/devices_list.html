@@ -5,25 +5,26 @@
 </head>
 <body>
 {% include "partials/app_header.html" %}
-<main class="container">
-    <div class="page-header">
-        <h1>Thiết bị</h1>
-        <a href="/devices/new" class="button">Thêm thiết bị</a>
-    </div>
-    <p class="subtitle">Thêm thiết bị, sau đó mở trang thiết bị để thiết lập bằng QR hoặc ADB. Mỗi mã QR chứa mã đăng ký riêng cùng URL máy chủ và khóa Tailscale từ <a href="/settings/provisioning">Cài đặt thiết lập thiết bị</a>.</p>
-
+<main class="container" id="main-content">
+    <section class="hero-panel">
+        <span class="page-eyebrow">Không gian gia đình</span>
+        <h1>Thiết bị của bạn</h1>
+        <p>Quản lý ứng dụng, lịch sử dụng và các quy tắc phù hợp cho từng thiết bị.</p>
+        <div class="hero-actions"><a href="/devices/new" class="button">+ Thêm thiết bị</a></div>
+    </section>
+    <div class="section-heading"><h2>Danh sách thiết bị</h2></div>
     {% if devices.is_empty() %}
-    <p class="empty-state">Chưa có thiết bị. Hãy thêm thiết bị để bắt đầu.</p>
+    <div class="empty-panel"><span class="device-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4M10 5.5h4"/></svg></span><h2>Chưa có thiết bị</h2><p class="subtitle">Tạo thiết bị mới để nhận mã đăng ký và bắt đầu thiết lập.</p><a class="button" href="/devices/new">Thêm thiết bị đầu tiên</a></div>
     {% else %}
-    <div class="device-list">
+    <div class="list-tools"><label for="device-search">Tìm thiết bị</label><input type="search" id="device-search" data-list-search="device-list" data-empty-result="no-devices" placeholder="Nhập tên thiết bị..." autocomplete="off"></div>
+    <div class="device-list" id="device-list">
         {% for d in devices %}
-        <a class="device-card" href="/devices/{{ d.id }}">
-            <span class="device-name">{{ d.name }}</span>
-            <span class="device-status">{{ d.status_text }}</span>
-        </a>
+        <a class="device-card" href="/devices/{{ d.id }}"><span class="device-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4M10 5.5h4"/></svg></span><span class="device-copy"><span class="device-name">{{ d.name }}</span><span class="device-status">{{ d.status_text }}</span></span><span class="card-arrow" aria-hidden="true">›</span></a>
         {% endfor %}
     </div>
+    <p id="no-devices" class="empty-state" role="status" hidden>Không tìm thấy thiết bị phù hợp.</p>
     {% endif %}
+    <p class="subtitle" style="margin-top:22px;">Cần kết nối thiết bị? Xem <a href="/settings/provisioning">cài đặt thiết lập thiết bị</a>.</p>
 </main>
 </body>
 </html>

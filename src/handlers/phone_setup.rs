@@ -312,7 +312,9 @@ async fn prerequisites(state: &AppState) -> Result<Prerequisites, String> {
         .latest_release_file_path
         .clone()
         .filter(|p| std::path::Path::new(p).exists())
-        .ok_or("Máy chủ chưa tải Kids Launcher. Mở ứng dụng trong mục Ứng dụng và nhấn Kiểm tra ngay.")?;
+        .ok_or(
+            "Máy chủ chưa tải Kids Launcher. Mở ứng dụng trong mục Ứng dụng và nhấn Kiểm tra ngay.",
+        )?;
     Ok(Prerequisites {
         settings,
         launcher_apk: PathBuf::from(path),

@@ -367,12 +367,9 @@ pub async fn create_backup(State(state): State<AppState>) -> impl IntoResponse {
         }
         Err(e) => {
             tracing::error!("manual backup failed: {e}");
-            render_backups(
-                None,
-                Some("Đã xảy ra lỗi khi tạo bản sao lưu.".to_string()),
-            )
-            .await
-            .into_response()
+            render_backups(None, Some("Đã xảy ra lỗi khi tạo bản sao lưu.".to_string()))
+                .await
+                .into_response()
         }
     }
 }
@@ -703,10 +700,7 @@ pub async fn format_drive(
     if form.confirm_size.trim() != drive.size_display {
         return render_backups(
             None,
-            Some(
-                "Nội dung xác nhận không khớp dung lượng ổ đĩa - chưa định dạng gì."
-                    .to_string(),
-            ),
+            Some("Nội dung xác nhận không khớp dung lượng ổ đĩa - chưa định dạng gì.".to_string()),
         )
         .await
         .into_response();
@@ -933,12 +927,9 @@ pub async fn upload_backup(mut multipart: axum::extract::Multipart) -> impl Into
     }
 
     if tokio::fs::create_dir_all(BACKUP_DIR).await.is_err() {
-        return render_backups(
-            None,
-            Some("Không thể tạo thư mục sao lưu.".to_string()),
-        )
-        .await
-        .into_response();
+        return render_backups(None, Some("Không thể tạo thư mục sao lưu.".to_string()))
+            .await
+            .into_response();
     }
 
     let nanos = std::time::SystemTime::now()
