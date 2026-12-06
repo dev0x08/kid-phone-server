@@ -1,6 +1,6 @@
 # Kids Device MDM — Trang quản trị dành cho phụ huynh
 
-Máy chủ quản lý điện thoại Android tự lưu trữ, sử dụng [chế độ Device Owner](https://developer.android.com/work/dpc/build-dpc). Kết hợp với [kids-launcher-mdm](https://github.com/siesta5787/kids-launcher-mdm), launcher Android đồng thời là ứng dụng quản lý trên thiết bị. Repository này chứa trang web dành cho phụ huynh.
+Máy chủ quản lý điện thoại Android tự lưu trữ, sử dụng [chế độ Device Owner](https://developer.android.com/work/dpc/build-dpc). Kết hợp với [kids-launcher-mdm](https://github.com/dev0x08/kids-launcher-mdm), launcher Android đồng thời là ứng dụng quản lý trên thiết bị. Kho mã nguồn này chứa trang web dành cho phụ huynh. Đây là bản Việt hóa của [dự án gốc](https://github.com/siesta5787/kid-phone-server).
 
 Dự án được thiết kế để chạy trên phần cứng cấu hình thấp (Raspberry Pi Zero 2 W là thiết bị tham chiếu) và dễ sử dụng với phụ huynh không chuyên về kỹ thuật. Các cài đặt đều có biểu mẫu web, không cần thao tác trực tiếp với cơ sở dữ liệu.
 
@@ -11,6 +11,9 @@ Dự án được thiết kế để chạy trên phần cứng cấu hình th�
 - **Danh sách ứng dụng được phép:** lấy từ danh sách ứng dụng đã cài mà thiết bị gửi về, hiển thị dưới dạng ô chọn thay vì nhập tên package.
 - **Chế độ kiosk (khóa tác vụ):** cấu hình theo thiết bị các thành phần hệ thống khả dụng: thanh trạng thái, thông báo, nút Home, ứng dụng gần đây, menu nguồn và màn hình khóa.
 - **Lịch ngủ và thời gian sử dụng:** khung giờ riêng cho ngày thường và cuối tuần.
+- **Nhóm ứng dụng:** giới hạn thời gian hằng ngày và khung giờ dùng chung cho mỗi nhóm ứng dụng; điện thoại cần cấp quyền truy cập dữ liệu sử dụng để đếm thời gian.
+- **Khóa và mở khóa:** phụ huynh có thể điều chỉnh thời gian sử dụng từ trang thiết bị; quy tắc đã đồng bộ tiếp tục được áp dụng khi điện thoại ngoại tuyến.
+- **Lọc nội dung:** quản lý danh sách tên miền và bộ lọc DNS chạy cục bộ trên điện thoại.
 - **PIN dự phòng ngoại tuyến:** phụ huynh có thể khôi phục quyền sử dụng khi chính sách hoặc bản cập nhật khiến điện thoại mất kết nối.
 - **Cài đặt ứng dụng nhắn tin:** bản gốc tích hợp Kids MDM IM, có danh sách liên hệ được duyệt, quản lý cuộc gọi và thông báo MollySocket. Bản gốc cũng có chức năng xem nội dung hội thoại; cần đánh giá quyền riêng tư và sự minh bạch trước khi sử dụng hoặc triển khai.
 - **Cập nhật launcher:** máy chủ phân phối bản cập nhật qua API Device Owner khi thiết bị đồng bộ.
@@ -24,7 +27,7 @@ Rust + [Axum](https://github.com/tokio-rs/axum) + SQLite (qua `sqlx`, chế đ�
 
 ## Triển khai
 
-Xem [DEPLOY.md](DEPLOY.md) để biết hướng dẫn gốc. Phương án gốc: cài [Box](https://github.com/siesta5787/pi2zeroserver) và cung cấp liên kết `github.com/siesta5787/kid-phone-server`. Bản phát hành upstream được ký bằng khóa có fingerprint **`344a e11a 0a68 15f2 5b14`**; đối chiếu fingerprint trước khi xác nhận. Fingerprint này không phải khóa của bản fork.
+Xem [DEPLOY.md](DEPLOY.md) để đọc hướng dẫn triển khai bằng tiếng Việt. Phương án gốc: cài [Box](https://github.com/siesta5787/pi2zeroserver) và cung cấp liên kết `github.com/siesta5787/kid-phone-server`. Bản phát hành upstream được ký bằng khóa có fingerprint **`344a e11a 0a68 15f2 5b14`**; đối chiếu fingerprint trước khi xác nhận. Dấu vân tay này không phải khóa của bản Việt hóa.
 
 Nếu không dùng Box, trên Raspberry Pi 64-bit hoặc Linux aarch64, xem và kiểm tra script cài đặt upstream tại [deploy/install.sh](https://github.com/siesta5787/kid-phone-server/blob/master/deploy/install.sh) trước khi thực thi. Script của upstream cài bản phát hành upstream, không phải bản fork Việt hóa.
 
@@ -38,9 +41,19 @@ cp .env.example .env
 cargo run
 ```
 
-Xem [CLAUDE.md](CLAUDE.md) để tham khảo kiến trúc và hợp đồng API dành cho thiết bị.
+Xem [hướng dẫn kỹ thuật tiếng Việt](HUONG-DAN-KY-THUAT.md) để nắm kiến trúc và [CLAUDE.md](CLAUDE.md) để tra cứu hợp đồng API chi tiết của dự án gốc.
 
-Bản fork Android: [dev0x08/kids-launcher-mdm](https://github.com/dev0x08/kids-launcher-mdm).
+### Kiểm tra trước khi phát hành
+
+```bash
+cargo build --locked
+cargo test --locked
+cargo fmt --check
+```
+
+Chưa xác nhận kết quả biên dịch và kiểm thử của bản Việt hóa. Máy chủ hiện vẫn dùng Rust, SQLite và các tác vụ chạy nền. GitHub Pages không chạy được máy chủ này; chưa có bản chuyển đổi sang Cloudflare Workers hoặc Vercel. Không nhầm lệnh cài bản gốc với lệnh phát hành bản Việt hóa.
+
+Kho mã nguồn Android: [dev0x08/kids-launcher-mdm](https://github.com/dev0x08/kids-launcher-mdm).
 
 ## Giấy phép
 

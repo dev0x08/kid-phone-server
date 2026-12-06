@@ -1,6 +1,8 @@
-# Kid Phone Server — Project Context for Claude Code
+# Kid Phone Server — Bối cảnh kỹ thuật dành cho công cụ phát triển
 
-## What this is
+> **Bản Việt hóa:** Xem [hướng dẫn kỹ thuật tiếng Việt](HUONG-DAN-KY-THUAT.md). Tiêu đề đã dịch; phần ghi chú chi tiết bằng tiếng Anh được giữ nguyên để không làm mất hợp đồng API và lịch sử kỹ thuật.
+
+## Giới thiệu dự án
 
 A lightweight, purpose-built parental-control server for the Kid Phone project. It's the sole backend for the client - there is no other MDM server or protocol involved. An earlier prototype used a different MDM stack entirely; that's been fully replaced, not extended, and none of its code, protocol, or data model carried over.
 
@@ -8,7 +10,7 @@ The client is a separate repo: `kids-launcher-mdm` (a custom Kotlin Android laun
 
 **Both repos are public** (as of 2026-07-31): `siesta5787/kid-phone-server` (GPLv3) and `siesta5787/kids-launcher-mdm` (GPLv3 for its own code; the inherited app-list screen stays MIT per `LICENSE-MIT-UPSTREAM` in that repo - it's a fork of Josia Pietsch's µLauncher, though the fork no longer describes itself that way since almost everything else - the gesture system, Minimalist Mode, the whole parental-control layer - is original).
 
-## Tech stack
+## Công nghệ
 
 Deliberately mirrors `board-game-tracker` (another self-hosted Pi app by the same developer) since it already solved the boring-but-essential infrastructure for this exact hardware target:
 
@@ -18,11 +20,11 @@ Deliberately mirrors `board-game-tracker` (another self-hosted Pi app by the sam
 - **UI:** mobile-first bottom tab bar (Schedules / Devices / Apps / DNS/Filters / Settings, see `templates/partials/app_header.html`), installable PWA (`static/manifest.webmanifest`, minimal install-only service worker at `templates/sw.js` - no offline page caching, deliberately, since this app handles session cookies and device bearer tokens), light/dark theming via `prefers-color-scheme` CSS variables (no manual toggle)
 - **Hosting target:** Raspberry Pi Zero 2 W (or similar aarch64 board), `aarch64-unknown-linux-musl` cross-compiled via GitHub Actions on every `v*` tag (`.github/workflows/release.yml`, uses `cross`). Recommended: on a **Box** (github.com/siesta5787/pi2zeroserver, see "Running on a Box" below). Without one, `deploy/install.sh` downloads the latest release and sets up a systemd service (re-run it to update)
 
-## About the developer
+## Về nhà phát triển dự án gốc
 
 No prior programming experience - build features directly rather than explaining Rust concepts, but loop them in on real architecture/schema/UX decisions and explain the *why* in plain language.
 
-## Architecture
+## Kiến trúc
 
 - **Two completely separate auth systems**: admin sessions (`tower-sessions`, cookie-based, for the parent-facing web UI) and device bearer tokens (`Authorization: Bearer <token>`, for the phone's API calls). A device is never a session; an admin never touches the device API.
 - **Enrollment is a one-shot code, not a device-number+URL pair.** The admin generates a short human-typeable code from a device's page; the phone POSTs it once to `/api/devices/enroll` and gets back a bearer token in return. The code is cleared from the DB the moment it's used - it can never be replayed.
@@ -78,7 +80,7 @@ No prior programming experience - build features directly rather than explaining
 - **Set up a phone over Wi-Fi (v0.29.0, `src/adb/`, `handlers::phone_setup`, `/devices/{id}/setup`)** - the replacement for QR / 6-tap provisioning after Google's setup wizard refused it on a GMS device (onn 11" Core tablet, Android 16, 2026-12-05: "Can't set up device" for this launcher *and* an older build, cause inside Google's closed setup code). The parent turns on Wireless debugging on a freshly reset phone (no accounts) and scans the page's QR code with "Pair device with QR code" (`WIFI:T:ADB;S:kidsmdm-<random>;P:<random>;;`), or types the 6-digit code ("Use a pairing code instead", optional pairing / debugging addresses for networks where mDNS doesn't work). A background job (`JOBS`, in memory, one per device, reopening the page cancels the old one; the page polls `/devices/{id}/setup/status`) then: **pairs** - `adb::pair`, a port of AOSP's adb pairing protocol (`packages/modules/adb/pairing_connection` + `pairing_auth`: TLS 1.3 with any server cert and our self-signed client cert, 64 bytes of exported keying material labelled `adb-label\0` appended to the code, BoringSSL's SPAKE2 variant in `adb::spake2` on curve25519-dalek, HKDF-SHA256 → AES-128-GCM, swap 8192-byte PeerInfo structs: ours carries the adb-format RSA public key, theirs the phone's GUID); **finds the debugging port** - `adb::discover` (mdns-sd): `_adb-tls-pairing._tcp` with the QR's instance name, then `_adb-tls-connect._tcp` whose instance name equals that GUID; **drives the phone** with the `adb_client` crate (its own `pair()` only proxies to a Google adb server - issue #180 upstream - hence our own): refuses Android older than the launcher APK's `min_sdk`, another Device Owner, or any account (`dumpsys account`), installs the launcher's live catalog release, `dpm set-device-owner`, then `am start -n com.kidslauncher.mdm/.server.AdbSetupActivity --es server_url/tailscale_auth_key/enrollment_code` with a fresh enrollment code (launcher v0.60.0+; an older launcher answers "Error: Activity class ... does not exist" and the page says to enter the code by hand), then `settings put global development_settings_enabled 0` and `adb_wifi_enabled 0` (last - it drops the connection); finally waits up to 2 min for the enrollment code to be used. The server's adb key is `data/adb/adbkey` (PKCS#8 PEM, created on first use; shows on the phone as "kids-mdm-server"). **Google Play Protect stalls an adb install of an unknown app** with "Send app for a security check?" until someone answers (seen live) - the job sets `verifier_verify_adb_installs 0` around the install and restores the previous value (deleted if it was unset), and the step text says to tap "Don't send" in case a phone still asks. **Confirmed working end to end 2026-12-05** on a factory-reset onn tablet (Android 16, GMS) from a Box running v0.29.0 with launcher v0.60.0: QR pairing, mDNS discovery from the Box's unprivileged app user, the install with Play Protect's check skipped, Device Owner, the automatic `AdbSetupActivity` enrollment and the debugging block afterwards - the parent rated it better than every earlier setup method, so it's now the recommended way to add a phone (the QR provisioning page links to it). The code flow was also tested on the same tablet from a dev machine. To test discovery against a phone on the network: `KPS_TEST_MDNS=1 cargo test adb::discover -- --nocapture`. Needs the server and phone on the same LAN.
 - **"Allow debugging" (v0.29.0, migration `0031_allow_debugging.sql`)** - `device_policy.allow_debugging` (default off), the device page's "Debugging" card (`devices::set_allow_debugging`, auto-submit, SSE nudge), sent as `PolicyResponse.allow_debugging`. Launcher v0.60.0+ applies `DISALLOW_DEBUGGING_FEATURES` unless it's on - Android then switches `ADB_ENABLED`/`ADB_WIFI_ENABLED` off and Settings treats Developer options as unavailable. A Device Owner can't switch Developer options itself (`DevicePolicyManager.setGlobalSetting(DEVELOPMENT_SETTINGS_ENABLED)` is a no-op since Android 6), which is why the setup job does that one over adb.
 
-## Non-obvious gotchas hit so far
+## Các vấn đề kỹ thuật đã gặp
 
 - **The watcher schema check (`security::REQUIRED_WATCHER_SCHEMA`, `data/watcher_schema_version`) is gone (2026-10-24, `v0.19.0`)** along with the in-app updater it guarded. The root helper `install.sh` installs on a plain Pi now only handles backups (`format_drive`, `restore_backup`, `backup_sync.sh`). If a new privileged action is ever added there again, remember that an already-installed Pi only picks it up by re-running `install.sh`, and that nothing in the app detects a stale helper anymore.
 - **`cargo build`/`cargo test` fail on Windows since v0.19.0** (`cannot find UnixStream in net`, `src/box_api.rs`) - the Box API client talks over a Unix socket and isn't `cfg(unix)`-gated. CI (Linux) is unaffected and is the real test. To type-check on Windows, temporarily swap `tokio::net::UnixStream` for `TcpStream` in `box_api.rs`, run `cargo check`, then `git checkout -- src/box_api.rs` - never commit that. (`cfg(unix)`-gating it properly would fix this for good.)
@@ -94,7 +96,7 @@ No prior programming experience - build features directly rather than explaining
 
 - **`POST /api/devices/locked-report` (v0.20.0)** - Find My Device's heartbeat from a phone that has rebooted but not been unlocked yet (launcher v0.52.0+, `LockedReportRequest`: optional location only). Bumps `last_seen_at` and adds to `device_locations`, and deliberately never writes `device_status` - before unlock the launcher can't read its installed apps/kiosk/lock state, and a blank status row would replace the snapshot the allowlist checkboxes are built from. Commands still reach a locked phone through the normal `policy` fetch (`pending_command`), unchanged.
 
-## Running on a Box (2026-10-24, `v0.19.0`)
+## Chạy trên Box (2026-10-24, `v0.19.0`)
 
 A Box (github.com/siesta5787/pi2zeroserver) is a read-only, A/B-updating OS for the Pi Zero 2 W that runs one app. It installs this app from its GitHub releases, serves it at `https://<box>.<tailnet>.ts.net/` via `tailscale serve` (with `X-Forwarded-Proto: https`; the home LAN only gets the Box's own `/_system/` pages), and keeps the app, the OS and Tailscale updated. Its docs for apps: `docs/box-ready-apps.md` and `docs/box-api.md` in that repo.
 
@@ -103,7 +105,7 @@ A Box (github.com/siesta5787/pi2zeroserver) is a read-only, A/B-updating OS for 
 - **On a Box the app runs as an unprivileged user, read-only except `data/`** (`/data/app/state`), with its working directory `/data/app/run`. It must answer `GET /` within 90 s after an update or the Box restores the previous version and its SQLite files.
 - **Backups on a Box**: no root helper and no drive access, so the external-drive copy/mirror/format options are hidden (`BackupsTemplate.on_box`) and `format_drive` refuses. **Restore** works without root: `restore_on_box` writes `data/restore_requested` and exits with status 75; the Box restarts the app (`Restart=on-failure`), and `backups::apply_pending_restore` (called in `main` before the database is opened) swaps the backup's `kidphone.db` in, keeping the replaced one in `data/backups/prerestore-<time>/` and dropping the old `-wal`/`-shm`.
 
-## Data model (SQLite, see `migrations/`)
+## Mô hình dữ liệu (SQLite, xem `migrations/`)
 
 - `admin_users` - parent login accounts, TOTP secret, forced-password-change flag
 - `devices` - one row per kid's phone: name, enrollment code (+ expiry, cleared on use), hashed bearer token, enrolled/last-seen timestamps
@@ -119,7 +121,7 @@ A Box (github.com/siesta5787/pi2zeroserver) is a read-only, A/B-updating OS for 
 - `dns_filter_settings` (singleton), `dns_blocklists`, `dns_custom_domains` - the DNS/Filters feature's config; global, not per-device, see the DNS/Filters gotcha above
 - `device_locations` - append-only location history per device (30-day pruned), `device_commands` - the Find My Device remote-command queue (`requested_at`/`delivered_at`/`acknowledged_at`/`result`), see the Find My Device architecture bullet above
 
-## Device-facing API (plain JSON, no envelope)
+## API dành cho thiết bị (JSON thuần, không có lớp bao ngoài)
 
 - `POST /api/devices/enroll` - `{enrollment_code}` → `{device_id, device_token}`
 - `GET /api/devices/policy` (bearer) → allowlist, effective schedule (resolved server-side from `global_schedule` or the device's own override - see `handlers::schedules`), `kiosk_desired`, `lock_task_features`, `override_pin_hash`/`override_pin_salt`, `pending_command`, `lock_override`, `app_groups`, `vpn_bypass_packages`, `im_config`, `allow_debugging`
@@ -128,7 +130,7 @@ A Box (github.com/siesta5787/pi2zeroserver) is a read-only, A/B-updating OS for 
 - `GET /api/devices/apps` / `GET /api/devices/apps/{id}/download` (bearer) - update check/download, scoped to apps selected for this specific device (plus the launcher's own self-update, always included) - see the "global catalog" bullet above
 - `GET /api/devices/apps/{id}/direct` (bearer, v0.25.0) - fresh Google Play / GitHub links for the live release plus each file's SHA-256 and size, or 404 - see the direct-downloads bullet above
 
-## Architecture change in progress (2026-08-07): on-device DNS filtering + embedded tsnet
+## Thay đổi kiến trúc (2026-08-07): lọc DNS trên thiết bị và tsnet tích hợp
 
 **The DoT-to-Pi Private DNS approach (this file's entries below) is being replaced** - it hit a hard Android limitation confirmed live (see `kids-launcher-mdm`'s CLAUDE.md for the full diagnosis: Android's private-DNS strict-mode bootstrap resolution structurally cannot resolve a Tailscale MagicDNS hostname). New direction: DNS filtering moves fully on-device (the launcher's own `VpnService`, replacing this server's live `dns_engine.rs` DNS server), and the standalone Tailscale app on the client gets replaced by an embedded `tsnet` connection - this Pi's own role shrinks to distributing each device's resolved blocklist and ingesting what got blocked, not running live DNS resolution.
 
@@ -140,7 +142,7 @@ A Box (github.com/siesta5787/pi2zeroserver) is a read-only, A/B-updating OS for 
 
 **Confirmed live on both test phones (Pixel 4a 5G, Moto G Play) as of 2026-08-08**: ad-blocking, policy sync, the new `vpn_filter_enabled` toggle (both this admin checkbox and the client's local pause-restrictions switch), and the `/dns/log` blocked-domain log all verified end to end with the live DNS server fully retired - see the client's own CLAUDE.md for the full verification pass, including a real ANR bug the toggle work surfaced and fixed on the client side. Not yet cleaned up: the `com.tailscale.ipn` tracked-app row still silently auto-updates the now-unused standalone Tailscale app on enrolled devices - harmless, minor, low priority.
 
-## Conversation journal (2026-08-09, `v0.14.0`)
+## Nhật ký hội thoại (2026-08-09, `v0.14.0`)
 
 **Ingests message/media/call history from kids-launcher-mdm's `JournalSync.kt`**, itself pulling from `kids-mdm-im` (a Signal-Android fork, separate repo; it was a Molly fork up to v0.06) - see that client repo's own CLAUDE.md for the full design. This server's own role is narrow and entirely reactive: `migrations/0015_device_journal.sql`'s `device_journal_entries` table (unique on `(device_id, remote_id)`, so a retried batch is a no-op upsert, not a duplicate), two bearer-authed device-facing endpoints (`handlers::device_api::journal_upload`/`journal_media_upload`), and an admin viewer (`handlers::journal`, `/devices/{id}/journal`, linked from the device's own page). **Live-verified 2026-08-09** - the signing-key prerequisite is resolved (see client CLAUDE.md), a real device synced real messages through to this admin viewer successfully.
 
@@ -148,11 +150,11 @@ A Box (github.com/siesta5787/pi2zeroserver) is a read-only, A/B-updating OS for 
 
 Media files live at `data/journal_media/{device_id}/{remote_id}.<ext>` (extension guessed from `Content-Type`, cosmetic only - the admin viewer renders from the DB's own `media_content_type` column, never the file extension). No auto-pruning, unlike the DNS blocked-event log - this is meant to be kept, not ephemeral. `device_journal.html` inline-renders `image/`, `video/`, and `audio/` content types (the last added after live testing showed voice memos - just `MEDIA` rows with an audio content type, kids-mdm-im has no distinct entry type for them - were falling through to a generic download link); anything else gets a plain download link.
 
-## Browser history (2026-08-09, `v0.15.0`)
+## Lịch sử duyệt web (2026-08-09, `v0.15.0`)
 
 **Sibling to the conversation journal above**, for a `kids-mdm-browser` fork (same signature-permission pairing pattern) - `migrations/0016_device_browser_history.sql`'s `device_browser_history_entries` (unique on `(device_id, remote_id)`, same upsert-retry rationale), one endpoint (`handlers::device_api::browser_history_upload`, same all-or-nothing transaction as `journal_upload`), and an admin viewer (`handlers::browser_history`, `/devices/{id}/browser-history`). No media - URL visits only, so no second upload endpoint needed. Originally landed by a separate Claude Code session (different working directory, working from the `kids-mdm-browser` fork repo) - its commit here didn't pass `cargo fmt --check` (one line over the wrap width in `browser_history.rs`), fixed in the same pass that added the journal viewer's audio branch above. Not yet live-verified - no `kids-mdm-browser` build exists yet to test against.
 
-## Current status (2026-08-08, `v0.13.0`)
+## Trạng thái lịch sử (2026-08-08, `v0.13.0`)
 
 Feature-complete relative to the original build plan and confirmed working end-to-end on both physical test phones (Pixel 4a 5G GrapheneOS, Moto G Play), not just built-and-reviewed: enrollment (now defaulting a new device to kiosk mode on, see below), allowlist, kiosk mode + full lock-task feature set, schedule (with working clear), WiFi/Bluetooth restrictions, offline override PIN, Settings PIN-gate, pause-all-restrictions kill-switch, mandatory 2FA admin login, scheduled backups + external-drive support, self-update, on-device DNS/content filtering (the old live-DNS-server/DoT-to-Pi approach fully retired - see the Phase A-E writeup above), Find My Device (locate/ring/lock/wipe/stop_ring + SSE instant push), and the Apps catalog with per-device install scoping.
 
