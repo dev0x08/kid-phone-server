@@ -1,12 +1,12 @@
 {
-    "name": "Quản lý thiết bị trẻ em",
-    "short_name": "Quản lý trẻ em",
+    "name": "KidSpace · Quản lý thiết bị",
+    "short_name": "KidSpace",
     "description": "Trang quản trị điện thoại của trẻ dành cho phụ huynh",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#14161c",
-    "theme_color": "#2563eb",
+    "background_color": "#f3f6fa",
+    "theme_color": "#087f79",
     "icons": [
         {
             "src": "/static/icons/icon-192.png",

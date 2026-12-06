@@ -223,3 +223,14 @@ progress{accent-color:var(--color-primary);height:12px;max-width:100%}
  .enrollment-code{letter-spacing:.05em}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important}}
+
+.back-link{display:inline-flex;align-items:center;min-height:44px;margin:-6px 0 12px;text-decoration:none;font-size:.86rem;font-weight:650}
+.device-detail [id]{scroll-margin-top:90px}
+.auth-page main:focus{outline:none}
+@media(max-width:700px){.device-detail .wide-card{grid-column:auto}}
+/* Explicitly retain table scrolling even before JS loads. */
+.card:has(>table){overflow-x:auto}
+@supports(padding:max(0px)){
+ .app-header{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+ @media(min-width:960px){.app-header{padding-left:calc(var(--sidebar) + 30px);padding-right:30px}}
+}
