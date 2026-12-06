@@ -1,6 +1,6 @@
 # Hướng dẫn kỹ thuật — Máy chủ quản trị
 
-Tổng quan tiếng Việt dành cho người duy trì bản Việt hóa. [CLAUDE.md](CLAUDE.md) giữ các ghi chú kiến trúc, hợp đồng API và lịch sử kỹ thuật chi tiết của dự án gốc.
+Tổng quan tiếng Việt dành cho người duy trì bản Việt hóa. [CLAUDE.md](CLAUDE.md) cung cấp các mục kiến trúc, hợp đồng API và ghi chú lịch sử bằng tiếng Việt, có liên kết bản gốc đầy đủ để đối chiếu.
 
 ## Kiến trúc và công nghệ
 
