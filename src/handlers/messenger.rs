@@ -176,10 +176,10 @@ pub async fn show_messenger(
     axum::extract::Query(query): axum::extract::Query<ShowQuery>,
 ) -> Response {
     let Some((device, policy)) = load(&state, id).await else {
-        return (axum::http::StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
     render(MessengerTemplate {
-        title: format!("{} - Messenger", device.name),
+        title: format!("{} - Cài đặt nhắn tin", device.name),
         block_voice_calls: choice_value(policy.im_block_voice_calls),
         block_video_calls: choice_value(policy.im_block_video_calls),
         approved_contacts_only: choice_value(policy.im_approved_contacts_only),
@@ -228,7 +228,7 @@ pub async fn save_messenger(
     Form(form): Form<MessengerForm>,
 ) -> Response {
     let Some((device, policy)) = load(&state, id).await else {
-        return (axum::http::StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
 
     let mut errors = match parse_contacts(&form.approved_contacts) {
@@ -253,7 +253,7 @@ pub async fn save_messenger(
 
     if !errors.is_empty() {
         return render(MessengerTemplate {
-            title: format!("{} - Messenger", device.name),
+            title: format!("{} - Cài đặt nhắn tin", device.name),
             block_voice_calls: choice_value(parse_choice(&form.block_voice_calls)),
             block_video_calls: choice_value(parse_choice(&form.block_video_calls)),
             approved_contacts_only: choice_value(parse_choice(&form.approved_contacts_only)),
