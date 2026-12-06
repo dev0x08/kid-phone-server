@@ -1,0 +1,55 @@
+name: Kiểm thử Web Server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/cloud-test-build]
+  pull_request:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'templates/**'
+      - 'static/**'
+      - 'migrations/**'
+      - 'Cargo.*'
+      - '.github/workflows/cloud-test.yml'
+      - 'render.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build và kiểm thử Rust
+        run: |
+          cargo build --locked
+          cargo test --locked
+      - name: Kiểm thử khởi động HTTP
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADMIN_USERNAME=ci_admin
+          export ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          export BIND_ADDR=127.0.0.1:3100
+          export DATABASE_URL=sqlite://data/ci-test.db
+          export INSECURE_COOKIES=false
+          ./target/debug/kid_phone_server > server-test.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3100/login -o login.html; then
+              grep -q 'Đăng nhập' login.html
+              test -s data/ci-test.db
+              echo "PASS: trang đăng nhập tiếng Việt và SQLite"
+              exit 0
+            fi
+            if ! kill -0 "$PID" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          cat server-test.log
+          exit 1

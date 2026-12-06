@@ -1,0 +1,21 @@
+# Môi trường thử nghiệm, không lưu dữ liệu thật của trẻ.
+services:
+  - type: web
+    name: kid-phone-server-test
+    runtime: rust
+    plan: free
+    branch: feature/cloud-test-build
+    buildCommand: cargo build --release --locked
+    startCommand: ./target/release/kid_phone_server
+    healthCheckPath: /login
+    envVars:
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: BIND_ADDR
+        value: "0.0.0.0:10000"
+      - key: DATABASE_URL
+        value: sqlite://data/kidphone.db
+      - key: INSECURE_COOKIES
+        value: "false"
