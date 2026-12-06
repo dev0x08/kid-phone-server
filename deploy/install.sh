@@ -23,21 +23,21 @@ INSTALL_DIR="/opt/kid-phone-server"
 SERVICE_USER="kidphone"
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo "Please run this as root (e.g. 'sudo bash install.sh')." >&2
+    echo "Hãy chạy với quyền root (ví dụ: 'sudo bash install.sh')." >&2
     exit 1
 fi
 
 case "$(uname -m)" in
     aarch64) TARGET="aarch64-unknown-linux-musl" ;;
     *)
-        echo "Unsupported architecture: $(uname -m)" >&2
-        echo "This installer supports 64-bit (aarch64) Pi OS / DietPi only." >&2
+        echo "Kiến trúc không được hỗ trợ: $(uname -m)" >&2
+        echo "Trình cài đặt chỉ hỗ trợ Pi OS / DietPi 64-bit (aarch64)." >&2
         exit 1
         ;;
 esac
-echo "Detected architecture: $(uname -m) -> $TARGET"
+echo "Kiến trúc đã phát hiện: $(uname -m) -> $TARGET"
 
-echo "Installing prerequisites..."
+echo "Đang cài đặt các thành phần cần thiết..."
 apt-get update -qq
 apt-get install -y -qq curl tar unzip iptables jq >/dev/null
 
@@ -70,13 +70,13 @@ rm -f /opt/kid-phone-server/data/schedule.conf /opt/kid-phone-server/data/app_up
     /opt/kid-phone-server/data/watcher_schema_version
 
 if ! id "$SERVICE_USER" >/dev/null 2>&1; then
-    echo "Creating service user '$SERVICE_USER'..."
+    echo "Đang tạo tài khoản dịch vụ '$SERVICE_USER'..."
     useradd --system --no-create-home --shell /usr/sbin/nologin "$SERVICE_USER"
 fi
 
 mkdir -p "$INSTALL_DIR"
 TARBALL_URL="https://github.com/$REPO/releases/latest/download/kid-phone-server-$TARGET.tar.gz"
-echo "Downloading latest release from $TARBALL_URL ..."
+echo "Đang tải bản phát hành mới nhất từ $TARBALL_URL ..."
 curl -sSL "$TARBALL_URL" -o /tmp/kid-phone-server.tar.gz
 tar -xzf /tmp/kid-phone-server.tar.gz -C "$INSTALL_DIR"
 rm /tmp/kid-phone-server.tar.gz
@@ -85,7 +85,7 @@ chmod +x "$INSTALL_DIR/kid_phone_server"
 mkdir -p "$INSTALL_DIR/data"
 
 if [ ! -f "$INSTALL_DIR/.env" ]; then
-    echo "No existing .env found — generating one with a fresh admin password."
+    echo "Chưa có tệp .env — đang tạo cấu hình với mật khẩu quản trị mới."
     # `head -c 24` exiting early sends tr a SIGPIPE, which pipefail treats as
     # a pipeline failure and would abort the whole script under set -e — the
     # password itself is still captured correctly, so just swallow that.
@@ -98,14 +98,14 @@ ADMIN_PASSWORD=$ADMIN_PASSWORD
 EOF
     PRINT_CREDENTIALS=1
 else
-    echo "Existing .env found — leaving it untouched."
+    echo "Đã có tệp .env — giữ nguyên cấu hình."
     PRINT_CREDENTIALS=0
 fi
 
 chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR"
 chmod 600 "$INSTALL_DIR/.env"
 
-echo "Installing systemd service..."
+echo "Đang cài dịch vụ systemd..."
 cat >/etc/systemd/system/kid-phone-server.service <<EOF
 [Unit]
 Description=Kid Phone Server
@@ -140,7 +140,7 @@ systemctl enable kid-phone-server
 # this works the same whether this is a fresh install or a re-run.
 systemctl restart kid-phone-server
 
-echo "Installing the backup helper..."
+echo "Đang cài công cụ hỗ trợ sao lưu..."
 # A separate, root-owned component that does the privileged backup work -
 # formatting an external backup drive, restoring a backup (the app has to be
 # stopped for that), and mirroring backups to the drive. kid_phone_server
@@ -176,34 +176,34 @@ action_format_drive() {
     local device="$1"
 
     if [ -z "$device" ]; then
-        echo "format_drive: no device specified" >&2
+        echo "format_drive: chưa chỉ định thiết bị" >&2
         return 1
     fi
     if ! echo "$device" | grep -qE '^/dev/sd[a-z]$'; then
-        echo "format_drive: refusing to format '$device' — doesn't match the expected /dev/sd[a-z] pattern" >&2
+        echo "format_drive: từ chối định dạng '$device' — không khớp mẫu /dev/sd[a-z]" >&2
         return 1
     fi
 
     local devname
     devname="$(basename "$device")"
     if [ ! -f "/sys/block/$devname/removable" ] || [ "$(cat "/sys/block/$devname/removable")" != "1" ]; then
-        echo "format_drive: refusing to format '$device' — not marked removable by the kernel" >&2
+        echo "format_drive: từ chối định dạng '$device' — kernel không xác định đây là ổ di động" >&2
         return 1
     fi
 
     local root_device boot_device
     root_device="$(findmnt -no SOURCE / | sed -E 's/p?[0-9]+$//')"
     if [ "$device" = "$root_device" ]; then
-        echo "format_drive: refusing to format '$device' — this is the root filesystem's device" >&2
+        echo "format_drive: từ chối định dạng '$device' — đây là ổ chứa hệ thống tệp gốc" >&2
         return 1
     fi
     boot_device="$(findmnt -no SOURCE /boot 2>/dev/null | sed -E 's/p?[0-9]+$//' || true)"
     if [ -n "$boot_device" ] && [ "$device" = "$boot_device" ]; then
-        echo "format_drive: refusing to format '$device' — this is the boot device" >&2
+        echo "format_drive: từ chối định dạng '$device' — đây là ổ khởi động" >&2
         return 1
     fi
 
-    echo "Formatting $device as ext4..."
+    echo "Đang định dạng $device thành ext4..."
     umount "${device}"* 2>/dev/null || true
     mkfs.ext4 -F -q "$device"
 
@@ -218,7 +218,7 @@ action_format_drive() {
     echo "UUID=$uuid /mnt/kid-phone-server-backup ext4 defaults,nofail 0 2" >>/etc/fstab
 
     mount /mnt/kid-phone-server-backup
-    echo "Drive formatted and mounted at /mnt/kid-phone-server-backup."
+    echo "Đã định dạng và gắn ổ tại /mnt/kid-phone-server-backup."
 }
 
 # Restores a named backup zip: stops the app, swaps in the backup's
@@ -233,41 +233,41 @@ action_restore_backup() {
     local filename="$1"
 
     if [ -z "$filename" ]; then
-        echo "restore_backup: no filename specified" >&2
+        echo "restore_backup: chưa chỉ định tên tệp" >&2
         return 1
     fi
     case "$filename" in
         backup-*.zip) ;;
         *)
-            echo "restore_backup: refusing to restore '$filename' — doesn't match the expected backup-*.zip pattern" >&2
+            echo "restore_backup: từ chối khôi phục '$filename' — không khớp mẫu backup-*.zip" >&2
             return 1
             ;;
     esac
     if echo "$filename" | grep -qE '/|\.\.'; then
-        echo "restore_backup: refusing to restore '$filename' — invalid characters" >&2
+        echo "restore_backup: từ chối khôi phục '$filename' — ký tự không hợp lệ" >&2
         return 1
     fi
 
     local backup_path="$BACKUP_DIR/$filename"
     if [ ! -f "$backup_path" ]; then
-        echo "restore_backup: '$backup_path' not found" >&2
+        echo "restore_backup: không tìm thấy '$backup_path'" >&2
         return 1
     fi
 
     local restore_tmp
     restore_tmp="$(mktemp -d)"
     if ! unzip -q -o "$backup_path" -d "$restore_tmp"; then
-        echo "restore_backup: couldn't unzip '$backup_path'" >&2
+        echo "restore_backup: không thể giải nén '$backup_path'" >&2
         rm -rf "$restore_tmp"
         return 1
     fi
     if [ ! -f "$restore_tmp/kidphone.db" ]; then
-        echo "restore_backup: backup zip didn't contain kidphone.db, aborting" >&2
+        echo "restore_backup: bản sao lưu không chứa kidphone.db, đã hủy thao tác" >&2
         rm -rf "$restore_tmp"
         return 1
     fi
 
-    echo "Stopping the app for restore..."
+    echo "Đang dừng ứng dụng để khôi phục..."
     systemctl stop kid-phone-server
     trap 'systemctl start kid-phone-server' EXIT
 
@@ -284,7 +284,7 @@ action_restore_backup() {
     rm -rf "$restore_tmp"
     chown -R kidphone:kidphone "$DATA_DIR"
 
-    echo "Restore complete."
+    echo "Khôi phục hoàn tất."
 }
 ACTIONS_EOF
 
@@ -311,7 +311,7 @@ case "$ACTION" in
     format_drive) action_format_drive "$ARG" ;;
     restore_backup) action_restore_backup "$ARG" ;;
     *)
-        echo "Unknown or empty update-request action: '$ACTION'" >&2
+        echo "Yêu cầu cập nhật trống hoặc không xác định: '$ACTION'" >&2
         exit 1
         ;;
 esac
@@ -397,26 +397,26 @@ systemctl enable --now kid-phone-server-backup-sync.timer
 
 echo ""
 echo "=========================================="
-echo " Kid Phone Server is installed and running."
+echo " Kid Phone Server đã được cài đặt và đang chạy."
 echo "=========================================="
 echo ""
-echo "Locally on the Pi: http://127.0.0.1:3100"
+echo "Truy cập cục bộ trên Pi: http://127.0.0.1:3100"
 echo ""
 if [ "$PRINT_CREDENTIALS" -eq 1 ]; then
-    echo "First-time admin login:"
-    echo "  Username: admin"
-    echo "  Password: $ADMIN_PASSWORD"
+    echo "Đăng nhập quản trị lần đầu:"
+    echo "  Tên đăng nhập: admin"
+    echo "  Mật khẩu: $ADMIN_PASSWORD"
     echo ""
-    echo "Save this password now — it won't be shown again. You'll be forced"
-    echo "to change it and set up two-factor login the first time you sign in."
+    echo "Hãy lưu mật khẩu này — hệ thống không hiển thị lại. Bạn cần"
+    echo "đổi mật khẩu và bật xác thực hai lớp khi đăng nhập lần đầu."
     echo ""
 fi
-echo "This only listens on the Pi itself (127.0.0.1) for security. To reach it"
-echo "from your phone or other devices, set up Tailscale (or Tailscale Funnel"
-echo "for a public URL) next - see DEPLOY.md."
+echo "Vì lý do bảo mật, máy chủ chỉ lắng nghe cục bộ trên Pi (127.0.0.1)."
+echo "Để truy cập từ điện thoại hoặc thiết bị khác, hãy dùng Tailscale riêng tư"
+echo "theo hướng dẫn trong DEPLOY.md. Không công khai trang quản trị."
 echo ""
-echo "Backups can be made and restored from the app's Backups page. To update"
-echo "the app, re-run this installer. (For hands-off updates of the app, the"
-echo "system and Tailscale, run it on a Box instead: github.com/siesta5787/pi2zeroserver)"
+echo "Tạo và khôi phục bản sao lưu trong trang Sao lưu. Để cập nhật"
+echo "ứng dụng, chạy lại trình cài đặt. Nếu muốn tự động cập nhật ứng dụng,"
+echo "hệ thống và Tailscale, hãy tham khảo Box: github.com/siesta5787/pi2zeroserver"
 echo ""
-echo "Check status any time with: systemctl status kid-phone-server"
+echo "Kiểm tra trạng thái bằng lệnh: systemctl status kid-phone-server"

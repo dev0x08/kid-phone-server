@@ -18,7 +18,7 @@ INSTALL_DIR="/opt/mollysocket"
 SERVICE_USER="mollysocket"
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo "Please run this as root (e.g. 'sudo bash install_mollysocket.sh')." >&2
+    echo "Hãy chạy với quyền root (ví dụ: 'sudo bash install_mollysocket.sh')." >&2
     exit 1
 fi
 
@@ -27,31 +27,31 @@ case "$(uname -m)" in
     # version dependency on a minimal Pi OS / DietPi image.
     aarch64) ASSET="mollysocket-musl-linux_arm64" ;;
     *)
-        echo "Unsupported architecture: $(uname -m)" >&2
-        echo "This installer supports 64-bit (aarch64) Pi OS / DietPi only." >&2
+        echo "Kiến trúc không được hỗ trợ: $(uname -m)" >&2
+        echo "Trình cài đặt chỉ hỗ trợ Pi OS / DietPi 64-bit (aarch64)." >&2
         exit 1
         ;;
 esac
-echo "Detected architecture: $(uname -m) -> $ASSET"
+echo "Kiến trúc đã phát hiện: $(uname -m) -> $ASSET"
 
-echo "Installing prerequisites..."
+echo "Đang cài đặt các thành phần cần thiết..."
 apt-get update -qq
 apt-get install -y -qq curl >/dev/null
 
 if ! id "$SERVICE_USER" >/dev/null 2>&1; then
-    echo "Creating service user '$SERVICE_USER'..."
+    echo "Đang tạo tài khoản dịch vụ '$SERVICE_USER'..."
     useradd --system --no-create-home --shell /usr/sbin/nologin "$SERVICE_USER"
 fi
 
 mkdir -p "$INSTALL_DIR/data"
 
 BINARY_URL="https://github.com/$REPO/releases/latest/download/$ASSET"
-echo "Downloading latest MollySocket release from $BINARY_URL ..."
+echo "Đang tải bản MollySocket mới nhất từ $BINARY_URL ..."
 curl -sSL "$BINARY_URL" -o "$INSTALL_DIR/mollysocket"
 chmod +x "$INSTALL_DIR/mollysocket"
 
 if [ ! -f "$INSTALL_DIR/conf.toml" ]; then
-    echo "No existing conf.toml found — generating a VAPID key and a fresh config."
+    echo "Chưa có conf.toml — đang tạo khóa VAPID và cấu hình mới."
     VAPID_KEY="$("$INSTALL_DIR/mollysocket" vapid gen)"
     cat >"$INSTALL_DIR/conf.toml" <<EOF
 host = "127.0.0.1"
@@ -68,13 +68,13 @@ db = "$INSTALL_DIR/data/db.sqlite"
 vapid_privkey = "$VAPID_KEY"
 EOF
 else
-    echo "Existing conf.toml found — leaving it untouched."
+    echo "Đã có conf.toml — giữ nguyên cấu hình."
 fi
 
 chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR"
 chmod 600 "$INSTALL_DIR/conf.toml"
 
-echo "Installing systemd service..."
+echo "Đang cài dịch vụ systemd..."
 cat >/etc/systemd/system/mollysocket.service <<EOF
 [Unit]
 Description=MollySocket (push relay for Molly/Signal)
@@ -110,18 +110,18 @@ systemctl restart mollysocket
 
 echo ""
 echo "=========================================="
-echo " MollySocket is installed and running."
+echo " MollySocket đã được cài đặt và đang chạy."
 echo "=========================================="
 echo ""
-echo "Locally on the Pi: http://127.0.0.1:8020"
+echo "Truy cập cục bộ trên Pi: http://127.0.0.1:8020"
 echo ""
-echo "This only listens on the Pi itself (127.0.0.1), same as kid-phone-server."
-echo "To reach it from Molly's setup screen, expose it over your tailnet on its"
-echo "own HTTPS port (kid-phone-server already uses 443, so pick another, e.g."
+echo "Dịch vụ chỉ lắng nghe trên Pi (127.0.0.1), giống kid-phone-server."
+echo "Để truy cập từ màn hình thiết lập Molly, hãy dùng mạng Tailscale riêng"
+echo "và cổng HTTPS riêng (kid-phone-server đã dùng 443, chọn cổng khác, ví dụ"
 echo "8443):"
 echo ""
 echo "  sudo tailscale serve --bg --https=8443 http://127.0.0.1:8020"
 echo ""
-echo "See DEPLOY.md for the full Molly setup steps."
+echo "Xem DEPLOY.md để đọc hướng dẫn thiết lập Molly đầy đủ."
 echo ""
-echo "Check status any time with: systemctl status mollysocket"
+echo "Kiểm tra trạng thái bằng lệnh: systemctl status mollysocket"
