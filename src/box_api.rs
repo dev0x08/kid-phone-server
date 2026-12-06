@@ -199,16 +199,14 @@ pub async fn start(action: Action) -> String {
 async fn start_at(socket: &str, action: Action) -> String {
     let started = match action {
         Action::Check => "Đang kiểm tra cập nhật…",
-        Action::InstallSystem => {
-            "Đang cài bản cập nhật hệ thống. Bạn vẫn có thể dùng ứng dụng."
-        }
+        Action::InstallSystem => "Đang cài bản cập nhật hệ thống. Bạn vẫn có thể dùng ứng dụng.",
         Action::UpdateApp => {
             "Đang cập nhật ứng dụng. Ứng dụng tự khởi động lại; trang sẽ hoạt động trở lại sau khoảng một phút."
         }
-        Action::UpdateTailscale => {
-            "Đang kiểm tra và cài bản Tailscale mới nếu có…"
+        Action::UpdateTailscale => "Đang kiểm tra và cài bản Tailscale mới nếu có…",
+        Action::Restart => {
+            "Box đang khởi động lại. Trang sẽ hoạt động trở lại sau khoảng một đến hai phút."
         }
-        Action::Restart => "Box đang khởi động lại. Trang sẽ hoạt động trở lại sau khoảng một đến hai phút.",
     };
     match request(socket, "POST", action.path()).await {
         Ok((202, _)) => started.to_string(),

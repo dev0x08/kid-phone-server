@@ -282,9 +282,9 @@ pub async fn lookup(state: &AppState, package_name: &str) -> Result<PlayApp, Str
         .as_ref()
         .and_then(|d| d.app_details.as_ref())
         .ok_or_else(|| format!("{package_name} không phải ứng dụng Android trên Google Play."))?;
-    let version_code = app
-        .version_code
-        .ok_or_else(|| format!("Google Play không có phiên bản có thể cài đặt của {package_name}."))?;
+    let version_code = app.version_code.ok_or_else(|| {
+        format!("Google Play không có phiên bản có thể cài đặt của {package_name}.")
+    })?;
     // Image type 4 is the app icon in Play's listing data (same as Aurora Store reads it).
     let icon_url = item
         .image

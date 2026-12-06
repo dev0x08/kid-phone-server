@@ -161,7 +161,9 @@ fn review_reasons(
     let mut reasons = Vec::new();
     // An admin upload is already a deliberate choice of this exact file.
     if !has_live_release && !from_admin_upload {
-        reasons.push("Ứng dụng mới. Kiểm tra quyền truy cập trước khi gửi đến điện thoại.".to_string());
+        reasons.push(
+            "Ứng dụng mới. Kiểm tra quyền truy cập trước khi gửi đến điện thoại.".to_string(),
+        );
     }
     if let Some(live) = live {
         if live.package_name != apk.package_name {
@@ -458,8 +460,9 @@ async fn sync_github_app(state: &AppState, app: &TrackedApp) -> Result<(), Strin
         .await
         .ok();
 
-    let asset = pick_asset(&release, app.asset_pattern.as_deref())
-        .ok_or_else(|| "không tìm thấy tệp .apk phù hợp trong bản phát hành mới nhất".to_string())?;
+    let asset = pick_asset(&release, app.asset_pattern.as_deref()).ok_or_else(|| {
+        "không tìm thấy tệp .apk phù hợp trong bản phát hành mới nhất".to_string()
+    })?;
 
     // Compared as a (tag, asset id) pair, not just the tag - a rolling tag (e.g. this project's
     // own "pre-release") never changes name between pushes, but GitHub gives the replaced asset a
@@ -594,7 +597,11 @@ pub fn start_check(state: &AppState, id: i64) -> bool {
 /// Apps Play only delivers as several "split" APKs, or with extra OBB data files, are refused
 /// with a readable reason for now - launchers can only install a single APK so far.
 async fn sync_play_app(state: &AppState, app: &TrackedApp) -> Result<(), String> {
-    set_progress(app.id, "Đang tra cứu phiên bản mới nhất trên Google Play…", None);
+    set_progress(
+        app.id,
+        "Đang tra cứu phiên bản mới nhất trên Google Play…",
+        None,
+    );
     let listing = crate::play::lookup(state, &app.package_name).await?;
 
     sqlx::query("UPDATE tracked_apps SET last_checked_at = datetime('now') WHERE id = ?")
@@ -793,11 +800,7 @@ async fn wait_for_download_slot(app_id: i64) -> tokio::sync::SemaphorePermit<'st
     if let Ok(permit) = crate::disk::DOWNLOADS.try_acquire() {
         return permit;
     }
-    set_progress(
-        app_id,
-        "Đang chờ ứng dụng khác tải xong…",
-        None,
-    );
+    set_progress(app_id, "Đang chờ ứng dụng khác tải xong…", None);
     crate::disk::DOWNLOADS
         .acquire()
         .await

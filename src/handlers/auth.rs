@@ -13,7 +13,8 @@ use crate::security::{self, CurrentAdmin};
 
 const BANNED_MESSAGE: &str =
     "Có quá nhiều lần thử thất bại từ mạng của bạn. Vui lòng thử lại sau khoảng một giờ.";
-const LOCKED_MESSAGE: &str = "Tài khoản tạm bị khóa do thử sai quá nhiều lần. Vui lòng thử lại sau khoảng 15 phút.";
+const LOCKED_MESSAGE: &str =
+    "Tài khoản tạm bị khóa do thử sai quá nhiều lần. Vui lòng thử lại sau khoảng 15 phút.";
 
 #[derive(Template)]
 #[template(path = "login.html")]
