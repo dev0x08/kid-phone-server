@@ -1,29 +1,28 @@
 # Kid Phone Server — Bối cảnh kỹ thuật dành cho công cụ phát triển
 
-> **Bản Việt hóa:** Xem [hướng dẫn kỹ thuật tiếng Việt](HUONG-DAN-KY-THUAT.md). Tiêu đề đã dịch; phần ghi chú chi tiết bằng tiếng Anh được giữ nguyên để không làm mất hợp đồng API và lịch sử kỹ thuật.
+> **Bản Việt hóa:** Xem [hướng dẫn kỹ thuật tiếng Việt](HUONG-DAN-KY-THUAT.md). Các tiêu đề, phần giới thiệu và công nghệ đã dịch; các phần tiếng Anh chưa dịch được giữ nguyên.
 
 ## Giới thiệu dự án
 
-A lightweight, purpose-built parental-control server for the Kid Phone project. It's the sole backend for the client - there is no other MDM server or protocol involved. An earlier prototype used a different MDM stack entirely; that's been fully replaced, not extended, and none of its code, protocol, or data model carried over.
+Máy chủ kiểm soát của phụ huynh gọn nhẹ, thiết kế riêng cho dự án Kid Phone. Đây là backend duy nhất của trình khách; không có máy chủ hoặc giao thức MDM nào khác. Nguyên mẫu trước đây dùng một nền tảng MDM khác, đã được thay thế hoàn toàn chứ không mở rộng; không giữ lại mã nguồn, giao thức hoặc mô hình dữ liệu của nguyên mẫu.
 
-The client is a separate repo: `kids-launcher-mdm` (a custom Kotlin Android launcher that's also the Device-Owner MDM agent, package `com.kidslauncher.mdm`, networking code in `server/`). It speaks this server's API directly - enrollment, policy fetch, and status reporting are all this repo's own device-facing routes under `/api/devices/*`. See that repo's own `CLAUDE.md` for client-side architecture.
+Trình khách là kho mã nguồn riêng `kids-launcher-mdm` (launcher Android Kotlin tùy chỉnh, đồng thời là tác nhân MDM ở chế độ Device Owner, package `com.kidslauncher.mdm`, mã kết nối trong `server/`). Ứng dụng giao tiếp trực tiếp với API máy chủ này: đăng ký, lấy chính sách và báo cáo trạng thái dùng các route dành cho thiết bị dưới `/api/devices/*`. Xem `CLAUDE.md` của kho Android để biết kiến trúc phía trình khách.
 
-**Both repos are public** (as of 2026-07-31): `siesta5787/kid-phone-server` (GPLv3) and `siesta5787/kids-launcher-mdm` (GPLv3 for its own code; the inherited app-list screen stays MIT per `LICENSE-MIT-UPSTREAM` in that repo - it's a fork of Josia Pietsch's µLauncher, though the fork no longer describes itself that way since almost everything else - the gesture system, Minimalist Mode, the whole parental-control layer - is original).
+**Cả hai kho đều công khai** (từ 2026-07-31): `siesta5787/kid-phone-server` (GPLv3) và `siesta5787/kids-launcher-mdm` (GPLv3 đối với mã riêng; màn hình danh sách ứng dụng kế thừa giữ giấy phép MIT theo `LICENSE-MIT-UPSTREAM` trong kho đó, bắt nguồn từ µLauncher của Josia Pietsch. Dự án gốc phát triển phần lớn chức năng riêng, gồm hệ thống cử chỉ, chế độ Minimalist và toàn bộ lớp kiểm soát của phụ huynh). Hai bản Việt hóa tương ứng nằm tại `dev0x08/kid-phone-server` và `dev0x08/kids-launcher-mdm`.
 
 ## Công nghệ
 
-Deliberately mirrors `board-game-tracker` (another self-hosted Pi app by the same developer) since it already solved the boring-but-essential infrastructure for this exact hardware target:
+Chủ ý tham khảo kiến trúc `board-game-tracker` (ứng dụng Pi tự lưu trữ khác của cùng nhà phát triển), vì dự án đó đã giải quyết các vấn đề hạ tầng thiết yếu cho cùng cấu hình phần cứng:
 
-- **Language:** Rust, **Web framework:** Axum, **Database:** SQLite via `sqlx` (WAL mode)
-- **Templating:** Askama (compile-time-checked server-rendered HTML, no JS build step, no frontend framework) - templates are compiled into the binary, so editing one requires a rebuild, not just a file save. A plain `cargo run` dev server (no `cargo watch`) needs to be manually killed and restarted after any template/static change.
-- **Sessions/auth:** `tower-sessions` + `tower-sessions-sqlx-store`, `argon2` for the admin password, mandatory TOTP 2FA
-- **UI:** mobile-first bottom tab bar (Schedules / Devices / Apps / DNS/Filters / Settings, see `templates/partials/app_header.html`), installable PWA (`static/manifest.webmanifest`, minimal install-only service worker at `templates/sw.js` - no offline page caching, deliberately, since this app handles session cookies and device bearer tokens), light/dark theming via `prefers-color-scheme` CSS variables (no manual toggle)
-- **Hosting target:** Raspberry Pi Zero 2 W (or similar aarch64 board), `aarch64-unknown-linux-musl` cross-compiled via GitHub Actions on every `v*` tag (`.github/workflows/release.yml`, uses `cross`). Recommended: on a **Box** (github.com/siesta5787/pi2zeroserver, see "Running on a Box" below). Without one, `deploy/install.sh` downloads the latest release and sets up a systemd service (re-run it to update)
+- **Ngôn ngữ:** Rust; **Khung web:** Axum; **Cơ sở dữ liệu:** SQLite qua `sqlx` (chế độ WAL).
+- **Template:** Askama (HTML kết xuất phía máy chủ, kiểm tra khi biên dịch, không cần build JavaScript hoặc framework frontend). Template được biên dịch vào binary nên chỉnh template cần build lại, không chỉ lưu tệp. Máy chủ phát triển chạy `cargo run` thông thường (không có `cargo watch`) cần dừng và khởi động lại thủ công sau thay đổi template/tài nguyên tĩnh.
+- **Phiên/xác thực:** `tower-sessions` + `tower-sessions-sqlx-store`, `argon2` cho mật khẩu quản trị, bắt buộc xác thực hai lớp TOTP.
+- **Giao diện:** ưu tiên di động với thanh tab dưới (Lịch sử dụng / Thiết bị / Ứng dụng / DNS/Bộ lọc / Cài đặt, xem `templates/partials/app_header.html`), PWA có thể cài đặt (`static/manifest.webmanifest`, service worker tối giản chỉ phục vụ cài đặt tại `templates/sw.js`; chủ ý không cache trang ngoại tuyến vì ứng dụng xử lý cookie phiên và bearer token của thiết bị), chủ đề sáng/tối qua biến CSS `prefers-color-scheme` (không có công tắc thủ công).
+- **Môi trường lưu trữ:** Raspberry Pi Zero 2 W (hoặc bo mạch aarch64 tương tự), biên dịch chéo `aarch64-unknown-linux-musl` qua GitHub Actions trên mỗi tag `v*` (`.github/workflows/release.yml`, sử dụng `cross`). Khuyến nghị: chạy trên **Box** (github.com/siesta5787/pi2zeroserver, xem phần Chạy trên Box bên dưới). Nếu không dùng Box, `deploy/install.sh` tải bản phát hành mới nhất của dự án gốc và thiết lập dịch vụ systemd (chạy lại để cập nhật).
 
 ## Về nhà phát triển dự án gốc
 
-No prior programming experience - build features directly rather than explaining Rust concepts, but loop them in on real architecture/schema/UX decisions and explain the *why* in plain language.
-
+Ghi chú lịch sử của upstream: nhà phát triển ban đầu chưa có kinh nghiệm lập trình; ưu tiên triển khai tính năng trực tiếp thay vì giải thích khái niệm Rust, đồng thời trao đổi các quyết định kiến trúc/lược đồ/giao diện quan trọng và giải thích lý do bằng ngôn ngữ dễ hiểu.
 ## Kiến trúc
 
 - **Two completely separate auth systems**: admin sessions (`tower-sessions`, cookie-based, for the parent-facing web UI) and device bearer tokens (`Authorization: Bearer <token>`, for the phone's API calls). A device is never a session; an admin never touches the device API.
