@@ -47,7 +47,7 @@ pub fn parse_contacts(text: &str) -> Result<Vec<ImContact>, Vec<String>> {
             let digits: String = line[..end].chars().filter(|c| c.is_ascii_digit()).collect();
             if digits.len() < 7 || digits.len() > 15 {
                 errors.push(format!(
-                    "Line {}: \"{line}\" doesn't look like a full phone number - include the country code, like +1 555 123 4567.",
+                    "Dòng {}: \"{line}\" không phải số điện thoại đầy đủ - hãy thêm mã quốc gia, ví dụ +84 912 345 678.",
                     index + 1
                 ));
                 continue;
@@ -63,7 +63,7 @@ pub fn parse_contacts(text: &str) -> Result<Vec<ImContact>, Vec<String>> {
             });
             if !valid {
                 errors.push(format!(
-                    "Line {}: \"{line}\" doesn't start with a phone number or a Signal username (like name.42).",
+                    "Dòng {}: \"{line}\" không bắt đầu bằng số điện thoại hoặc tên người dùng Signal (ví dụ name.42).",
                     index + 1
                 ));
                 continue;
@@ -81,7 +81,7 @@ pub fn parse_contacts(text: &str) -> Result<Vec<ImContact>, Vec<String>> {
         }
     }
     if contacts.len() > MAX_CONTACTS {
-        errors.push(format!("At most {MAX_CONTACTS} people."));
+        errors.push(format!("Tối đa {MAX_CONTACTS} người."));
     }
     if errors.is_empty() {
         Ok(contacts)
@@ -176,10 +176,10 @@ pub async fn show_messenger(
     axum::extract::Query(query): axum::extract::Query<ShowQuery>,
 ) -> Response {
     let Some((device, policy)) = load(&state, id).await else {
-        return (axum::http::StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
     render(MessengerTemplate {
-        title: format!("{} - Messenger", device.name),
+        title: format!("{} - Cài đặt nhắn tin", device.name),
         block_voice_calls: choice_value(policy.im_block_voice_calls),
         block_video_calls: choice_value(policy.im_block_video_calls),
         approved_contacts_only: choice_value(policy.im_approved_contacts_only),
@@ -200,7 +200,7 @@ fn render(template: MessengerTemplate) -> Response {
             tracing::error!("messenger page failed to render: {e}");
             (
                 axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                "Page failed to render",
+                "Không thể hiển thị trang",
             )
                 .into_response()
         }
@@ -228,7 +228,7 @@ pub async fn save_messenger(
     Form(form): Form<MessengerForm>,
 ) -> Response {
     let Some((device, policy)) = load(&state, id).await else {
-        return (axum::http::StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
 
     let mut errors = match parse_contacts(&form.approved_contacts) {
@@ -253,7 +253,7 @@ pub async fn save_messenger(
 
     if !errors.is_empty() {
         return render(MessengerTemplate {
-            title: format!("{} - Messenger", device.name),
+            title: format!("{} - Cài đặt nhắn tin", device.name),
             block_voice_calls: choice_value(parse_choice(&form.block_voice_calls)),
             block_video_calls: choice_value(parse_choice(&form.block_video_calls)),
             approved_contacts_only: choice_value(parse_choice(&form.approved_contacts_only)),
@@ -326,8 +326,8 @@ mod tests {
     fn reports_bad_lines() {
         let errors = parse_contacts("Mom +15551234567\n555 12\nok.12").unwrap_err();
         assert_eq!(errors.len(), 2);
-        assert!(errors[0].starts_with("Line 1:"));
-        assert!(errors[1].starts_with("Line 2:"));
+        assert!(errors[0].starts_with("Dòng 1:"));
+        assert!(errors[1].starts_with("Dòng 2:"));
     }
 
     #[test]

@@ -117,46 +117,46 @@ impl BackupScheduleConfig {
     fn summary(&self) -> String {
         let when = match self.frequency.as_str() {
             "weekly" => format!(
-                "every {} at {}",
+                "mỗi {} lúc {}",
                 day_of_week_name(&self.day_of_week),
                 self.backup_time
             ),
             "monthly" => format!(
-                "on day {} of the month at {}",
+                "vào ngày {} trong tháng lúc {}",
                 self.day_of_month, self.backup_time
             ),
-            _ => format!("daily at {}", self.backup_time),
+            _ => format!("hằng ngày lúc {}", self.backup_time),
         };
         let retention = match self.retention_count() {
-            Some(n) => format!("keeping the last {n}"),
-            None => "keeping all of them (no automatic deletion)".to_string(),
+            Some(n) => format!("giữ {n} bản gần nhất"),
+            None => "giữ tất cả (không tự động xóa)".to_string(),
         };
         let external = if self.external_copy_enabled {
-            "on"
+            "bật"
         } else {
-            "off"
+            "tắt"
         };
         let mirror = if self.continuous_mirror_enabled {
-            "on"
+            "bật"
         } else {
-            "off"
+            "tắt"
         };
         format!(
-            "Backing up {when}, {retention}. Copy to external drive: {external}. Continuous mirror: {mirror}."
+            "Sao lưu {when}, {retention}. Sao chép sang ổ ngoài: {external}. Sao chép liên tục: {mirror}."
         )
     }
 }
 
 pub(crate) fn day_of_week_name(day_of_week: &str) -> &'static str {
     match day_of_week {
-        "0" => "Sunday",
-        "1" => "Monday",
-        "2" => "Tuesday",
-        "3" => "Wednesday",
-        "4" => "Thursday",
-        "5" => "Friday",
-        "6" => "Saturday",
-        _ => "Sunday",
+        "0" => "Chủ nhật",
+        "1" => "Thứ hai",
+        "2" => "Thứ ba",
+        "3" => "Thứ tư",
+        "4" => "Thứ năm",
+        "5" => "Thứ sáu",
+        "6" => "Thứ bảy",
+        _ => "Chủ nhật",
     }
 }
 
@@ -237,7 +237,7 @@ fn build_backup_zip(db_snapshot_path: &str, zip_path: &str) -> std::io::Result<(
 pub async fn perform_backup(state: &AppState) -> Result<String, String> {
     tokio::fs::create_dir_all(BACKUP_DIR)
         .await
-        .map_err(|_| "Couldn't create the backups folder.".to_string())?;
+        .map_err(|_| "Không thể tạo thư mục sao lưu.".to_string())?;
 
     let timestamp = chrono::Local::now().format("%Y%m%d-%H%M%S").to_string();
     let snapshot_path = format!("{BACKUP_DIR}/tmp-{timestamp}.db");
@@ -254,7 +254,7 @@ pub async fn perform_backup(state: &AppState) -> Result<String, String> {
 
     if let Err(e) = vacuum_result {
         let _ = tokio::fs::remove_file(&snapshot_path).await;
-        return Err(format!("Snapshot failed: {e}"));
+        return Err(format!("Tạo ảnh chụp dữ liệu thất bại: {e}"));
     }
 
     let snapshot_path_for_zip = snapshot_path.clone();
@@ -270,9 +270,9 @@ pub async fn perform_backup(state: &AppState) -> Result<String, String> {
         Ok(Ok(())) => Ok(zip_filename),
         Ok(Err(e)) => {
             let _ = tokio::fs::remove_file(&zip_path).await;
-            Err(format!("Failed to build backup zip: {e}"))
+            Err(format!("Không thể tạo tệp ZIP sao lưu: {e}"))
         }
-        Err(e) => Err(format!("Backup zip task panicked: {e}")),
+        Err(e) => Err(format!("Tác vụ nén sao lưu gặp sự cố: {e}")),
     }
 }
 
@@ -334,7 +334,7 @@ async fn render_backups(success: Option<String>, error: Option<String>) -> Html<
 
     Html(
         BackupsTemplate {
-            title: "Backups".to_string(),
+            title: "Sao lưu".to_string(),
             backups,
             success,
             error,
@@ -361,7 +361,7 @@ pub async fn create_backup(State(state): State<AppState>) -> impl IntoResponse {
             if let Some(retention) = schedule.retention_count() {
                 prune_old_backups(retention).await;
             }
-            render_backups(Some("Backup created.".to_string()), None)
+            render_backups(Some("Đã tạo bản sao lưu.".to_string()), None)
                 .await
                 .into_response()
         }
@@ -369,7 +369,7 @@ pub async fn create_backup(State(state): State<AppState>) -> impl IntoResponse {
             tracing::error!("manual backup failed: {e}");
             render_backups(
                 None,
-                Some("Something went wrong creating the backup.".to_string()),
+                Some("Đã xảy ra lỗi khi tạo bản sao lưu.".to_string()),
             )
             .await
             .into_response()
@@ -379,7 +379,7 @@ pub async fn create_backup(State(state): State<AppState>) -> impl IntoResponse {
 
 pub async fn download_backup(Path(filename): Path<String>) -> impl IntoResponse {
     if !is_safe_backup_filename(&filename) {
-        return (StatusCode::NOT_FOUND, "Not found").into_response();
+        return (StatusCode::NOT_FOUND, "Không tìm thấy").into_response();
     }
     match tokio::fs::read(format!("{BACKUP_DIR}/{filename}")).await {
         Ok(bytes) => {
@@ -392,7 +392,7 @@ pub async fn download_backup(Path(filename): Path<String>) -> impl IntoResponse 
             ];
             (headers, bytes).into_response()
         }
-        Err(_) => (StatusCode::NOT_FOUND, "Not found").into_response(),
+        Err(_) => (StatusCode::NOT_FOUND, "Không tìm thấy").into_response(),
     }
 }
 
@@ -400,7 +400,7 @@ pub async fn delete_backup(Path(filename): Path<String>) -> impl IntoResponse {
     if is_safe_backup_filename(&filename) {
         let _ = tokio::fs::remove_file(format!("{BACKUP_DIR}/{filename}")).await;
     }
-    render_backups(Some("Backup deleted.".to_string()), None).await
+    render_backups(Some("Đã xóa bản sao lưu.".to_string()), None).await
 }
 
 #[derive(Deserialize)]
@@ -424,7 +424,7 @@ pub async fn save_backup_schedule(
     if !VALID_FREQUENCIES.contains(&form.frequency.as_str()) {
         return (
             StatusCode::BAD_REQUEST,
-            render_backups(None, Some("Invalid frequency.".to_string())).await,
+            render_backups(None, Some("Tần suất không hợp lệ.".to_string())).await,
         )
             .into_response();
     }
@@ -464,9 +464,9 @@ pub async fn save_backup_schedule(
             None,
         )
         .await;
-        "Backup schedule saved.".to_string()
+        "Đã lưu lịch sao lưu.".to_string()
     } else {
-        "Couldn't save the schedule.".to_string()
+        "Không thể lưu lịch.".to_string()
     };
 
     render_backups(Some(message), None).await.into_response()
@@ -686,7 +686,7 @@ pub async fn format_drive(
     axum::Form(form): axum::Form<FormatDriveForm>,
 ) -> impl IntoResponse {
     if crate::box_api::socket().is_some() {
-        let message = "The app can't use drives on a Box - nothing was formatted.";
+        let message = "Ứng dụng không thể sử dụng ổ đĩa trên Box - chưa định dạng gì.";
         return render_backups(None, Some(message.to_string()))
             .await
             .into_response();
@@ -695,7 +695,7 @@ pub async fn format_drive(
     let Some(drive) = drives.iter().find(|d| d.device == form.device) else {
         return render_backups(
             None,
-            Some("That drive is no longer detected - nothing was formatted.".to_string()),
+            Some("Không còn phát hiện ổ đĩa - chưa định dạng gì.".to_string()),
         )
         .await
         .into_response();
@@ -704,7 +704,7 @@ pub async fn format_drive(
         return render_backups(
             None,
             Some(
-                "Confirmation text didn't match the drive size - nothing was formatted."
+                "Nội dung xác nhận không khớp dung lượng ổ đĩa - chưa định dạng gì."
                     .to_string(),
             ),
         )
@@ -723,11 +723,11 @@ pub async fn format_drive(
         )
         .await;
         format!(
-            "Formatting {} now - this can take a minute. Refresh this page shortly.",
+            "Đang định dạng {} - có thể mất một phút. Hãy tải lại trang sau.",
             drive.device
         )
     } else {
-        "Couldn't write the request file.".to_string()
+        "Không thể ghi tệp yêu cầu.".to_string()
     };
 
     render_backups(Some(message), None).await.into_response()
@@ -757,13 +757,13 @@ pub async fn restore_backup(
     axum::Form(form): axum::Form<RestoreBackupForm>,
 ) -> impl IntoResponse {
     if !is_safe_backup_filename(&filename) {
-        return (StatusCode::NOT_FOUND, "Not found").into_response();
+        return (StatusCode::NOT_FOUND, "Không tìm thấy").into_response();
     }
     let names = list_backup_filenames().await;
     if !names.contains(&filename) {
         return render_backups(
             None,
-            Some("That backup is no longer there - nothing was restored.".to_string()),
+            Some("Bản sao lưu không còn tồn tại - chưa khôi phục gì.".to_string()),
         )
         .await
         .into_response();
@@ -771,7 +771,7 @@ pub async fn restore_backup(
     if form.confirm_filename.trim() != filename {
         return render_backups(
             None,
-            Some("Confirmation text didn't match the filename - nothing was restored.".to_string()),
+            Some("Nội dung xác nhận không khớp tên tệp - chưa khôi phục gì.".to_string()),
         )
         .await
         .into_response();
@@ -791,11 +791,10 @@ pub async fn restore_backup(
             Some(&filename),
         )
         .await;
-        "Restoring now - the app will stop, swap in the backup, and restart. \
-         This can take a minute; the app will be unreachable until it's done."
+        "Đang khôi phục - ứng dụng sẽ dừng, thay dữ liệu bằng bản sao lưu rồi khởi động lại. Có thể mất một phút; chưa thể truy cập ứng dụng trong lúc khôi phục."
             .to_string()
     } else {
-        "Couldn't write the request file.".to_string()
+        "Không thể ghi tệp yêu cầu.".to_string()
     };
 
     render_backups(Some(message), None).await.into_response()
@@ -806,7 +805,7 @@ pub async fn restore_backup(
 /// `apply_pending_restore` swaps the database in before it's opened.
 async fn restore_on_box(state: &AppState, admin: &str, filename: &str) -> axum::response::Response {
     if tokio::fs::write(RESTORE_REQUEST, filename).await.is_err() {
-        let message = "Couldn't record the restore - nothing was restored.".to_string();
+        let message = "Không thể ghi nhận yêu cầu khôi phục - chưa khôi phục gì.".to_string();
         return render_backups(None, Some(message)).await.into_response();
     }
     security::record_security_event(
@@ -823,8 +822,7 @@ async fn restore_on_box(state: &AppState, admin: &str, filename: &str) -> axum::
         tracing::info!("stopping to restore a backup; the Box starts the app again");
         std::process::exit(75);
     });
-    let message = "Restoring now - the app restarts with the backup's data in about a minute, \
-                   and is unreachable until then. Reload this page after that."
+    let message = "Đang khôi phục - ứng dụng sẽ khởi động lại với dữ liệu sao lưu trong khoảng một phút và tạm thời không truy cập được. Hãy tải lại trang sau đó."
         .to_string();
     render_backups(Some(message), None).await.into_response()
 }
@@ -897,17 +895,17 @@ fn restore_database(
 /// `kidphone.db` entry before being accepted.
 pub async fn upload_backup(mut multipart: axum::extract::Multipart) -> impl IntoResponse {
     let Ok(Some(field)) = multipart.next_field().await else {
-        return render_backups(None, Some("No file was uploaded.".to_string()))
+        return render_backups(None, Some("Chưa tải tệp lên.".to_string()))
             .await
             .into_response();
     };
     let Ok(bytes) = field.bytes().await else {
-        return render_backups(None, Some("Couldn't read the uploaded file.".to_string()))
+        return render_backups(None, Some("Không thể đọc tệp đã tải lên.".to_string()))
             .await
             .into_response();
     };
     if bytes.is_empty() {
-        return render_backups(None, Some("That file is empty.".to_string()))
+        return render_backups(None, Some("Tệp này trống.".to_string()))
             .await
             .into_response();
     }
@@ -926,8 +924,7 @@ pub async fn upload_backup(mut multipart: axum::extract::Multipart) -> impl Into
         return render_backups(
             None,
             Some(
-                "That doesn't look like a Kids Device MDM backup (couldn't find \
-                 kidphone.db inside the zip)."
+                "Đây không phải bản sao lưu hợp lệ (không tìm thấy kidphone.db bên trong tệp ZIP)."
                     .to_string(),
             ),
         )
@@ -938,7 +935,7 @@ pub async fn upload_backup(mut multipart: axum::extract::Multipart) -> impl Into
     if tokio::fs::create_dir_all(BACKUP_DIR).await.is_err() {
         return render_backups(
             None,
-            Some("Couldn't create the backups folder.".to_string()),
+            Some("Không thể tạo thư mục sao lưu.".to_string()),
         )
         .await
         .into_response();
@@ -953,9 +950,9 @@ pub async fn upload_backup(mut multipart: axum::extract::Multipart) -> impl Into
     let path = format!("{BACKUP_DIR}/{filename}");
 
     let message = if tokio::fs::write(&path, &bytes).await.is_ok() {
-        format!("Uploaded and added to the list below as {filename}.")
+        format!("Đã tải lên và thêm vào danh sách với tên {filename}.")
     } else {
-        "Couldn't save the uploaded file.".to_string()
+        "Không thể lưu tệp tải lên.".to_string()
     };
 
     render_backups(Some(message), None).await.into_response()

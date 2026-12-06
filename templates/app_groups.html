@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,67 +7,67 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>App groups</h1>
+        <h1>Nhóm ứng dụng</h1>
     </div>
-    <p class="subtitle"><a href="/devices/{{ device.id }}#app-groups">&larr; Back to {{ device.name }}</a></p>
+    <p class="subtitle"><a href="/devices/{{ device.id }}#app-groups">&larr; Quay lại {{ device.name }}</a></p>
 
     <div class="card">
-        <p class="subtitle">Group apps together - like Streaming or Games - and set the rules once for the whole group. A daily limit is shared: 1 hour for Streaming means 1 hour across all of its apps combined, resetting at midnight. While a group is paused, outside its hours, or out of time, its apps stay installed but can't be opened. Apps that aren't in a group just follow the phone's normal schedule. Pause and Allow are on the device's own page.</p>
+        <p class="subtitle">Gom ứng dụng thành nhóm, ví dụ Xem video hoặc Trò chơi, rồi đặt quy tắc chung. Giới hạn hằng ngày được dùng chung: 1 giờ cho nhóm là tổng 1 giờ cho mọi ứng dụng trong nhóm, đặt lại lúc nửa đêm. Khi nhóm bị tạm dừng, ngoài khung giờ hoặc hết thời gian, ứng dụng vẫn được cài đặt nhưng không thể mở. Ứng dụng không thuộc nhóm tuân theo lịch chung của điện thoại. Tạm dừng và Cho phép nằm trên trang thiết bị.</p>
         {% if !note.is_empty() %}
         <div class="error">{{ note }}</div>
         {% endif %}
         <form method="post" action="/devices/{{ device.id }}/app-groups" class="inline-controls">
-            <input type="text" name="name" placeholder="New group name, e.g. Streaming" maxlength="40" required aria-label="New group name" style="flex:1; min-width:12em;">
-            <button type="submit" class="button-small">Add group</button>
+            <input type="text" name="name" placeholder="Tên nhóm mới, ví dụ Xem video" maxlength="40" required aria-label="Tên nhóm mới" style="flex:1; min-width:12em;">
+            <button type="submit" class="button-small">Thêm nhóm</button>
         </form>
     </div>
 
     {% for group in groups %}
     <div class="card" id="group-{{ group.id }}">
         <form method="post" action="/devices/{{ device.id }}/app-groups/{{ group.id }}">
-            <label for="name-{{ group.id }}">Group name</label>
+            <label for="name-{{ group.id }}">Tên nhóm</label>
             <input type="text" id="name-{{ group.id }}" name="name" value="{{ group.name }}" maxlength="40" required>
 
-            <label for="limit-{{ group.id }}">Daily time limit, shared by every app in the group</label>
+            <label for="limit-{{ group.id }}">Giới hạn thời gian mỗi ngày dùng chung cho mọi ứng dụng trong nhóm</label>
             <select id="limit-{{ group.id }}" name="daily_limit_minutes" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text); margin-bottom:16px;">
-                <option value="" {% if group.no_limit %}selected{% endif %}>No limit</option>
+                <option value="" {% if group.no_limit %}selected{% endif %}>Không giới hạn</option>
                 {% for choice in group.limit_choices %}
-                <option value="{{ choice.minutes }}" {% if choice.selected %}selected{% endif %}>{{ choice.label }} a day</option>
+                <option value="{{ choice.minutes }}" {% if choice.selected %}selected{% endif %}>{{ choice.label }} mỗi ngày</option>
                 {% endfor %}
             </select>
 
             <div class="schedule-grid">
                 <div>
-                    <label for="start-{{ group.id }}">Allowed from</label>
+                    <label for="start-{{ group.id }}">Cho phép từ</label>
                     <input type="time" id="start-{{ group.id }}" name="allowed_start" value="{{ group.allowed_start }}">
                 </div>
                 <div>
-                    <label for="end-{{ group.id }}">until</label>
+                    <label for="end-{{ group.id }}">đến</label>
                     <input type="time" id="end-{{ group.id }}" name="allowed_end" value="{{ group.allowed_end }}">
                 </div>
             </div>
-            <p class="subtitle">Leave both blank to allow these apps any time the phone itself is unlocked.</p>
-            <button type="button" class="button-small button-secondary" onclick="document.getElementById('start-{{ group.id }}').value='';document.getElementById('end-{{ group.id }}').value='';">Clear hours</button>
+            <p class="subtitle">Để trống cả hai để cho phép các ứng dụng này bất cứ khi nào điện thoại được mở khóa.</p>
+            <button type="button" class="button-small button-secondary" onclick="document.getElementById('start-{{ group.id }}').value='';document.getElementById('end-{{ group.id }}').value='';">Xóa khung giờ</button>
 
-            <label style="margin-top:16px;">Apps in this group</label>
+            <label style="margin-top:16px;">Ứng dụng trong nhóm</label>
             {% if group.apps.is_empty() %}
-            <p class="subtitle">No apps to choose from yet - the phone hasn't reported its installed apps, or none are allowed on the device page.</p>
+            <p class="subtitle">Chưa có ứng dụng để chọn: điện thoại chưa gửi danh sách đã cài hoặc chưa có ứng dụng được phép trên trang thiết bị.</p>
             {% else %}
             <div class="app-checkbox-list">
                 {% for app in group.apps %}
                 <label class="checkbox-row">
                     <input type="checkbox" name="packages" value="{{ app.package_name }}" {% if app.checked %}checked{% endif %}>
                     {{ app.label }}
-                    {% if let Some(other) = app.other_group %}<span class="app-status">in {{ other }} - ticking moves it</span>{% endif %}
+                    {% if let Some(other) = app.other_group %}<span class="app-status">thuộc {{ other }} - chọn để chuyển nhóm</span>{% endif %}
                 </label>
                 {% endfor %}
             </div>
             {% endif %}
 
-            <button type="submit">Save {{ group.name }}</button>
+            <button type="submit">Lưu {{ group.name }}</button>
         </form>
-        <form method="post" action="/devices/{{ device.id }}/app-groups/{{ group.id }}/delete" style="margin-top:12px;" onsubmit="return confirm('Delete this group? Its apps go back to following the normal schedule.');">
-            <button type="submit" class="button-small button-danger">Delete group</button>
+        <form method="post" action="/devices/{{ device.id }}/app-groups/{{ group.id }}/delete" style="margin-top:12px;" onsubmit="return confirm('Xóa nhóm này? Các ứng dụng sẽ quay về lịch sử dụng chung.');">
+            <button type="submit" class="button-small button-danger">Xóa nhóm</button>
         </form>
     </div>
     {% endfor %}

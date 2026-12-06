@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 <link rel="stylesheet" href="/static/leaflet/leaflet.css">
@@ -8,17 +8,17 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Find My Device</h1>
+        <h1>Tìm thiết bị</h1>
     </div>
-    <p class="subtitle">Locate, ring, lock, or wipe a device. Commands are picked up the next time the device checks in (usually within a couple of minutes), not delivered instantly.</p>
+    <p class="subtitle">Tìm vị trí, đổ chuông, khóa hoặc xóa thiết bị. Lệnh được nhận vào lần kết nối tiếp theo của thiết bị (thường trong vài phút), không phải ngay lập tức.</p>
 
     {% if devices.is_empty() %}
-    <p class="empty-state">No devices yet.</p>
+    <p class="empty-state">Chưa có thiết bị.</p>
     {% else %}
     <div class="card">
-        <label for="device_select">Device</label>
+        <label for="device_select">Thiết bị</label>
         <select id="device_select" onchange="if (this.value) location.href='/devices/locate?device=' + this.value;" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text);">
-            <option value="">Choose a device&hellip;</option>
+            <option value="">Chọn thiết bị&hellip;</option>
             {% for d in devices %}
             <option value="{{ d.id }}" {% if d.id == selected_id %}selected{% endif %}>{{ d.name }}</option>
             {% endfor %}
@@ -37,44 +37,44 @@
 
     <div class="card" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-start;">
         <form method="post" action="/devices/{{ device.id }}/command/ring">
-            <button type="submit" class="button-small">Ring</button>
+            <button type="submit" class="button-small">Đổ chuông</button>
         </form>
         <form method="post" action="/devices/{{ device.id }}/command/stop-ring">
-            <button type="submit" class="button-small button-secondary">Stop ringing</button>
+            <button type="submit" class="button-small button-secondary">Dừng đổ chuông</button>
         </form>
         <form method="post" action="/devices/{{ device.id }}/command/lock">
-            <button type="submit" class="button-small">Lock</button>
+            <button type="submit" class="button-small">Khóa</button>
         </form>
         <details>
-            <summary class="button-small button-danger" style="display:inline-block; cursor:pointer;">Wipe&hellip;</summary>
+            <summary class="button-small button-danger" style="display:inline-block; cursor:pointer;">Xóa dữ liệu&hellip;</summary>
             <form method="post" action="/devices/{{ device.id }}/command/wipe" style="margin-top:8px; min-width:280px;">
-                <div class="error" style="margin-bottom:8px;">This erases the device completely and can't be undone. There's no way to confirm afterward that it actually happened, since a wiped device can't check back in.</div>
-                <label for="confirm_wipe">Type the device name ({{ device.name }}) to confirm</label>
+                <div class="error" style="margin-bottom:8px;">Thao tác này xóa toàn bộ dữ liệu trên thiết bị và không thể hoàn tác. Không thể xác nhận kết quả sau đó vì thiết bị đã xóa không thể kết nối lại.</div>
+                <label for="confirm_wipe">Nhập tên thiết bị ({{ device.name }}) để xác nhận</label>
                 <input type="text" id="confirm_wipe" name="confirm_name" placeholder="{{ device.name }}">
-                <button type="submit" class="button-small button-danger">Wipe this device</button>
+                <button type="submit" class="button-small button-danger">Xóa dữ liệu thiết bị này</button>
             </form>
         </details>
     </div>
 
     <div class="card">
-        <h2>Recent commands</h2>
+        <h2>Lệnh gần đây</h2>
         {% if commands.is_empty() %}
-        <p class="subtitle">None yet.</p>
+        <p class="subtitle">Chưa có lệnh.</p>
         {% else %}
         <table>
-            <thead><tr><th>Command</th><th>Requested</th><th>Status</th></tr></thead>
+            <thead><tr><th>Lệnh</th><th>Thời gian yêu cầu</th><th>Trạng thái</th></tr></thead>
             <tbody>
             {% for c in commands %}
             <tr>
-                <td>{{ c.command }}</td>
+                <td>{% if c.command == "ring" %}Đổ chuông{% else if c.command == "stop_ring" %}Dừng chuông{% else if c.command == "lock" %}Khóa{% else if c.command == "wipe" %}Xóa dữ liệu{% else %}{{ c.command }}{% endif %}</td>
                 <td>{{ c.requested_at }}</td>
                 <td>
                     {% if let Some(result) = c.result %}
-                    Done ({{ result }})
+                    Hoàn tất ({{ result }})
                     {% else if let Some(delivered) = c.delivered_at %}
-                    Delivered {{ delivered }}, waiting for confirmation
+                    Đã gửi {{ delivered }}, đang chờ xác nhận
                     {% else %}
-                    Waiting for device to check in
+                    Đang chờ thiết bị kết nối
                     {% endif %}
                 </td>
             </tr>
@@ -113,7 +113,7 @@
                 var last = points[points.length - 1];
                 L.marker([last.latitude, last.longitude])
                     .addTo(map)
-                    .bindPopup('Last seen ' + last.captured_at)
+                    .bindPopup('Kết nối lần cuối: ' + last.captured_at)
                     .openPopup();
                 map.fitBounds(latlngs, { maxZoom: 16, padding: [30, 30] });
             })

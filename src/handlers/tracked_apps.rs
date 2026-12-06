@@ -63,14 +63,14 @@ async fn fetch_latest_release(
     let url = format!("https://api.github.com/repos/{github_repo}/releases");
     let response = client.get(&url).send().await.map_err(|e| e.to_string())?;
     if !response.status().is_success() {
-        return Err(format!("GitHub API returned {}", response.status()));
+        return Err(format!("API GitHub trả về {}", response.status()));
     }
     let releases: Vec<GithubRelease> = response.json().await.map_err(|e| e.to_string())?;
 
     releases
         .into_iter()
         .find(|r| !r.draft && (include_prereleases || !r.prerelease))
-        .ok_or_else(|| "no matching release found".to_string())
+        .ok_or_else(|| "không tìm thấy bản phát hành phù hợp".to_string())
 }
 
 fn pick_asset<'a>(
@@ -153,8 +153,7 @@ fn review_reasons(
         Ok(apk) => apk,
         Err(e) => {
             return vec![format!(
-                "Couldn't read this APK ({e}), so its version, permissions and signing key are \
-                 unknown. Only publish it if you're sure it's the right file."
+                "Không thể đọc APK ({e}), nên chưa biết phiên bản, quyền và khóa ký. Chỉ phát hành nếu bạn chắc chắn đây là đúng tệp."
             )];
         }
     };
@@ -162,19 +161,18 @@ fn review_reasons(
     let mut reasons = Vec::new();
     // An admin upload is already a deliberate choice of this exact file.
     if !has_live_release && !from_admin_upload {
-        reasons.push("New app. Check what it can access before it goes to any phone.".to_string());
+        reasons.push("Ứng dụng mới. Kiểm tra quyền truy cập trước khi gửi đến điện thoại.".to_string());
     }
     if let Some(live) = live {
         if live.package_name != apk.package_name {
             reasons.push(format!(
-                "This is a different app ({}) from the one phones have now ({}).",
+                "Đây là ứng dụng khác ({}) so với ứng dụng hiện tại trên điện thoại ({}).",
                 apk.package_name, live.package_name
             ));
         }
         if apk.version_code < live.version_code {
             reasons.push(format!(
-                "Older version ({}) than the one phones have now ({}). Android won't install an \
-                 older version over a newer one.",
+                "Phiên bản ({}) cũ hơn phiên bản hiện có trên điện thoại ({}). Android không cài bản cũ đè lên bản mới.",
                 apk.version_label(),
                 live.version_label()
             ));
@@ -190,15 +188,13 @@ fn review_reasons(
         added.sort_unstable();
         added.dedup();
         if !added.is_empty() {
-            reasons.push(format!("Asks for new access: {}.", added.join(", ")));
+            reasons.push(format!("Yêu cầu quyền truy cập mới: {}.", added.join(", ")));
         }
     }
     match (&apk.cert_sha256, pin) {
-        (None, _) => reasons.push("Isn't signed, so Android won't install it.".to_string()),
+        (None, _) => reasons.push("Chưa được ký nên Android sẽ không cài đặt.".to_string()),
         (Some(cert), Some(pin)) if cert != pin => reasons.push(
-            "Signed with a different key than earlier versions. That can mean it didn't come \
-             from the app's real developer. Android will refuse to install it over the current \
-             version unless the developer properly moved to a new key."
+            "Khóa ký khác với các phiên bản trước, có thể không đến từ nhà phát triển thật. Android sẽ từ chối cài đè lên phiên bản hiện tại trừ khi nhà phát triển đã chuyển khóa đúng quy trình."
                 .to_string(),
         ),
         _ => {}
@@ -206,7 +202,7 @@ fn review_reasons(
     // Recent Pixels (7 and later) can't run 32-bit-only apps at all.
     if !apk.native_abis.is_empty() && !apk.native_abis.iter().any(|a| a == "arm64-v8a") {
         reasons.push(format!(
-            "Has no 64-bit ARM build (only {}), so it probably won't install on the phones.",
+            "Không có bản ARM 64-bit (chỉ có {}), nên có thể không cài được trên điện thoại.",
             apk.native_abis.join(", ")
         ));
     }
@@ -365,7 +361,7 @@ async fn publish_pending(state: &AppState, app: &TrackedApp) -> Result<(), Strin
         splits: app.pending_splits(),
         apk: app
             .pending_apk()
-            .ok_or_else(|| "APK couldn't be read".to_string()),
+            .ok_or_else(|| "không thể đọc APK".to_string()),
     };
     publish(state, app, release).await
 }
@@ -453,7 +449,7 @@ async fn run_check(state: &AppState, app: &TrackedApp) -> Result<(), String> {
 }
 
 async fn sync_github_app(state: &AppState, app: &TrackedApp) -> Result<(), String> {
-    set_progress(app.id, "Checking GitHub for a new release…", None);
+    set_progress(app.id, "Đang kiểm tra bản phát hành mới trên GitHub…", None);
     let release = fetch_latest_release(&app.github_repo, app.include_prereleases).await?;
 
     sqlx::query("UPDATE tracked_apps SET last_checked_at = datetime('now') WHERE id = ?")
@@ -463,7 +459,7 @@ async fn sync_github_app(state: &AppState, app: &TrackedApp) -> Result<(), Strin
         .ok();
 
     let asset = pick_asset(&release, app.asset_pattern.as_deref())
-        .ok_or_else(|| "no matching .apk asset in the latest release".to_string())?;
+        .ok_or_else(|| "không tìm thấy tệp .apk phù hợp trong bản phát hành mới nhất".to_string())?;
 
     // Compared as a (tag, asset id) pair, not just the tag - a rolling tag (e.g. this project's
     // own "pre-release") never changes name between pushes, but GitHub gives the replaced asset a
@@ -493,11 +489,11 @@ async fn sync_github_app(state: &AppState, app: &TrackedApp) -> Result<(), Strin
         &asset.browser_download_url,
         &file_path,
         app.id,
-        "Downloading…",
+        "Đang tải xuống…",
     )
     .await?;
 
-    set_progress(app.id, "Checking the download…", None);
+    set_progress(app.id, "Đang kiểm tra bản tải xuống…", None);
     let apk = analyze_file(&file_path).await;
     let staged = StagedRelease {
         tag: release.tag_name.clone(),
@@ -598,7 +594,7 @@ pub fn start_check(state: &AppState, id: i64) -> bool {
 /// Apps Play only delivers as several "split" APKs, or with extra OBB data files, are refused
 /// with a readable reason for now - launchers can only install a single APK so far.
 async fn sync_play_app(state: &AppState, app: &TrackedApp) -> Result<(), String> {
-    set_progress(app.id, "Asking Google Play for the latest version…", None);
+    set_progress(app.id, "Đang tra cứu phiên bản mới nhất trên Google Play…", None);
     let listing = crate::play::lookup(state, &app.package_name).await?;
 
     sqlx::query("UPDATE tracked_apps SET last_checked_at = datetime('now') WHERE id = ?")
@@ -645,11 +641,11 @@ async fn sync_play_app(state: &AppState, app: &TrackedApp) -> Result<(), String>
         return Ok(());
     }
 
-    set_progress(app.id, "Getting download links from Google Play…", None);
+    set_progress(app.id, "Đang lấy liên kết tải từ Google Play…", None);
     let files = crate::play::files(state, &app.package_name, listing.version_code).await?;
     if files.has_additional_files {
         return Err(
-            "This app needs extra data files (OBB) from Google Play, which aren't supported."
+            "Ứng dụng cần tệp dữ liệu bổ sung (OBB) từ Google Play, hiện chưa được hỗ trợ."
                 .to_string(),
         );
     }
@@ -669,9 +665,9 @@ async fn sync_play_app(state: &AppState, app: &TrackedApp) -> Result<(), String>
     let pieces = files.splits.len() + 1;
     let piece_label = |n: usize| {
         if pieces == 1 {
-            "Downloading…".to_string()
+            "Đang tải xuống…".to_string()
         } else {
-            format!("Downloading piece {n} of {pieces}…")
+            format!("Đang tải phần {n}/{pieces}…")
         }
     };
     let downloaded = async {
@@ -690,7 +686,7 @@ async fn sync_play_app(state: &AppState, app: &TrackedApp) -> Result<(), String>
     .await;
     let verified = match downloaded {
         Ok(()) => {
-            set_progress(app.id, "Checking the download…", None);
+            set_progress(app.id, "Đang kiểm tra bản tải xuống…", None);
             verify_release_files(&file_path, &splits).await
         }
         Err(e) => Err(e),
@@ -732,7 +728,7 @@ async fn sync_play_app(state: &AppState, app: &TrackedApp) -> Result<(), String>
     stage_release(state, app, staged, first_release).await
 }
 
-/// "about 4 min left" / "less than a minute left" from how long `done` of `total` bytes took -
+/// "about 4 min left" / "còn chưa đến một phút" from how long `done` of `total` bytes took -
 /// None for the first few seconds, when the rate isn't meaningful yet.
 fn time_left(elapsed_secs: f64, done: u64, total: u64) -> Option<String> {
     if elapsed_secs < 5.0 || done == 0 || done >= total {
@@ -740,9 +736,9 @@ fn time_left(elapsed_secs: f64, done: u64, total: u64) -> Option<String> {
     }
     let seconds = elapsed_secs * (total - done) as f64 / done as f64;
     Some(if seconds < 60.0 {
-        "less than a minute left".to_string()
+        "còn chưa đến một phút".to_string()
     } else {
-        format!("about {} min left", (seconds / 60.0).round() as u64)
+        format!("còn khoảng {} phút", (seconds / 60.0).round() as u64)
     })
 }
 
@@ -754,7 +750,7 @@ async fn save_upload(
 ) -> Result<u64, String> {
     use tokio::io::AsyncWriteExt;
 
-    let failed = || "Failed to save the uploaded file.".to_string();
+    let failed = || "Không thể lưu tệp đã tải lên.".to_string();
     let mut file = tokio::fs::File::create(path).await.map_err(|_| failed())?;
     let mut written: u64 = 0;
     let mut since_flush: u64 = 0;
@@ -782,9 +778,9 @@ async fn save_upload(
 /// A readable reason for a failed upload - axum reports a too-big body as a "length limit" error.
 fn upload_error_text(error: &str) -> String {
     if error.to_lowercase().contains("length limit") {
-        format!("That file is bigger than the {MAX_UPLOAD_GB} GB upload limit.")
+        format!("Tệp vượt giới hạn tải lên {MAX_UPLOAD_GB} GB.")
     } else {
-        format!("The upload didn't finish ({error}). Try again.")
+        format!("Tải lên chưa hoàn tất ({error}). Vui lòng thử lại.")
     }
 }
 
@@ -799,7 +795,7 @@ async fn wait_for_download_slot(app_id: i64) -> tokio::sync::SemaphorePermit<'st
     }
     set_progress(
         app_id,
-        "Waiting for another app's download to finish…",
+        "Đang chờ ứng dụng khác tải xong…",
         None,
     );
     crate::disk::DOWNLOADS
@@ -821,8 +817,7 @@ async fn verify_release_files(base: &str, splits: &[ReleaseSplit]) -> Result<(),
             .map_err(|e| e.to_string())?;
         checked.map_err(|why| {
             format!(
-                "Downloaded piece {} of {count} isn't a complete APK ({why}). It's downloaded again \
-                 on the next check.",
+                "Phần tải xuống {}/{count} không phải APK hoàn chỉnh ({why}). Sẽ tải lại ở lần kiểm tra tiếp theo.",
                 index + 1
             )
         })?;
@@ -867,7 +862,7 @@ async fn download_to_file(url: &str, path: &str, app_id: i64, stage: &str) -> Re
         .send()
         .await
         .and_then(|r| r.error_for_status())
-        .map_err(|e| format!("download failed: {e}"))?;
+        .map_err(|e| format!("tải xuống thất bại: {e}"))?;
     let total = response.content_length().filter(|&n| n > 0);
     set_progress(app_id, stage, total.map(|_| 0));
     let started = std::time::Instant::now();
@@ -882,7 +877,7 @@ async fn download_to_file(url: &str, path: &str, app_id: i64, stage: &str) -> Re
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|e| format!("download failed: {e}"))?
+        .map_err(|e| format!("tải xuống thất bại: {e}"))?
     {
         file.write_all(&chunk).await.map_err(|e| e.to_string())?;
         hasher.update(&chunk);
@@ -976,7 +971,7 @@ pub async fn list_apps(State(state): State<AppState>) -> impl IntoResponse {
 
     Html(
         AppsListTemplate {
-            title: "Apps".to_string(),
+            title: "Ứng dụng".to_string(),
             review_count: tracked.iter().filter(|a| a.needs_review()).count(),
             tracked,
         }
@@ -994,7 +989,7 @@ struct TrackedAppAddTemplate {
 pub async fn new_tracked_app_form() -> impl IntoResponse {
     Html(
         TrackedAppAddTemplate {
-            title: "Add an app".to_string(),
+            title: "Thêm ứng dụng".to_string(),
         }
         .render()
         .unwrap(),
@@ -1109,7 +1104,7 @@ async fn render_detail(
         .flatten();
 
     let Some(app) = app else {
-        return (axum::http::StatusCode::NOT_FOUND, "App not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy ứng dụng").into_response();
     };
 
     Html(
@@ -1149,7 +1144,7 @@ pub async fn upload_tracked_app_release(
         .flatten();
 
     let Some(app) = app else {
-        return (axum::http::StatusCode::NOT_FOUND, "App not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy ứng dụng").into_response();
     };
 
     let app_dir = format!("{TRACKED_APPS_DIR}/{id}");
@@ -1157,7 +1152,7 @@ pub async fn upload_tracked_app_release(
         return render_detail(
             &state,
             id,
-            Some("Failed to save the uploaded file.".to_string()),
+            Some("Không thể lưu tệp đã tải lên.".to_string()),
         )
         .await;
     }
@@ -1187,10 +1182,10 @@ pub async fn upload_tracked_app_release(
 
     let release_label = release_label.unwrap_or_default();
     let error = match saved {
-        None => Some("Choose an APK file to upload.".to_string()),
+        None => Some("Chọn tệp APK để tải lên.".to_string()),
         Some(Err(e)) => Some(e),
-        Some(Ok(0)) => Some("The uploaded file was empty.".to_string()),
-        Some(Ok(_)) if release_label.is_empty() => Some("Fill in a release label.".to_string()),
+        Some(Ok(0)) => Some("Tệp tải lên trống.".to_string()),
+        Some(Ok(_)) if release_label.is_empty() => Some("Nhập nhãn bản phát hành.".to_string()),
         Some(Ok(_)) => None,
     };
     if let Some(error) = error {
@@ -1229,7 +1224,7 @@ pub async fn publish_pending_release(
         .ok()
         .flatten();
     let Some(app) = app else {
-        return (axum::http::StatusCode::NOT_FOUND, "App not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy ứng dụng").into_response();
     };
     let error = publish_pending(&state, &app).await.err();
     render_detail(&state, id, error).await
@@ -1506,7 +1501,7 @@ mod tests {
         assert!(
             reasons
                 .iter()
-                .any(|r| r == "Asks for new access: Location.")
+                .any(|r| r == "Yêu cầu quyền truy cập mới: Vị trí.")
         );
     }
 
@@ -1544,9 +1539,9 @@ mod check_progress_tests {
             begin_check(-42).is_none(),
             "second check of the same app is refused"
         );
-        set_progress(-42, "Downloading…", Some(40));
+        set_progress(-42, "Đang tải xuống…", Some(40));
         let progress = check_progress(-42).expect("running check is visible");
-        assert_eq!(progress.stage, "Downloading…");
+        assert_eq!(progress.stage, "Đang tải xuống…");
         assert_eq!(progress.percent, Some(40));
         drop(guard);
         assert!(check_progress(-42).is_none(), "finished check disappears");
@@ -1593,15 +1588,15 @@ mod time_left_tests {
         assert_eq!(time_left(2.0, 10, 100), None, "too early to tell");
         assert_eq!(
             time_left(60.0, 50, 100).as_deref(),
-            Some("about 1 min left")
+            Some("còn khoảng 1 phút")
         );
         assert_eq!(
             time_left(60.0, 25, 100).as_deref(),
-            Some("about 3 min left")
+            Some("còn khoảng 3 phút")
         );
         assert_eq!(
             time_left(10.0, 90, 100).as_deref(),
-            Some("less than a minute left")
+            Some("còn chưa đến một phút")
         );
         assert_eq!(time_left(10.0, 100, 100), None, "done");
     }

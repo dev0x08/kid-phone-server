@@ -33,8 +33,8 @@ async fn request(socket: &str, method: &str, path: &str) -> Result<(u16, String)
     };
     let response = tokio::time::timeout(std::time::Duration::from_secs(20), exchange)
         .await
-        .map_err(|_| "the Box didn't answer".to_string())?
-        .map_err(|e| format!("couldn't reach the Box: {e}"))?;
+        .map_err(|_| "Box không phản hồi".to_string())?
+        .map_err(|e| format!("không thể kết nối Box: {e}"))?;
     let (head, body) = response.split_once("\r\n\r\n").unwrap_or((&response, ""));
     let code = head
         .split(' ')
@@ -150,15 +150,15 @@ impl Status {
 }
 
 pub async fn status() -> Result<Status, String> {
-    status_at(&socket().ok_or("not running on a Box")?).await
+    status_at(&socket().ok_or("không chạy trên Box")?).await
 }
 
 async fn status_at(socket: &str) -> Result<Status, String> {
     let (code, body) = request(socket, "GET", "/v1/status").await?;
     if code != 200 {
-        return Err(format!("the Box answered {code}"));
+        return Err(format!("Box trả về {code}"));
     }
-    serde_json::from_str(&body).map_err(|e| format!("the Box's answer didn't make sense: {e}"))
+    serde_json::from_str(&body).map_err(|e| format!("phản hồi Box không hợp lệ: {e}"))
 }
 
 /// The Box actions this app can ask for
@@ -192,30 +192,30 @@ impl Action {
 pub async fn start(action: Action) -> String {
     match socket() {
         Some(socket) => start_at(&socket, action).await,
-        None => "This server isn't running on a Box.".to_string(),
+        None => "Máy chủ này không chạy trên Box.".to_string(),
     }
 }
 
 async fn start_at(socket: &str, action: Action) -> String {
     let started = match action {
-        Action::Check => "Checking for updates…",
+        Action::Check => "Đang kiểm tra cập nhật…",
         Action::InstallSystem => {
-            "Installing the system update. You can keep using the app meanwhile."
+            "Đang cài bản cập nhật hệ thống. Bạn vẫn có thể dùng ứng dụng."
         }
         Action::UpdateApp => {
-            "Updating the app. It restarts by itself; this page comes back in about a minute."
+            "Đang cập nhật ứng dụng. Ứng dụng tự khởi động lại; trang sẽ hoạt động trở lại sau khoảng một phút."
         }
         Action::UpdateTailscale => {
-            "Checking for a newer Tailscale and installing it if there is one…"
+            "Đang kiểm tra và cài bản Tailscale mới nếu có…"
         }
-        Action::Restart => "The Box is restarting. This page comes back in a minute or two.",
+        Action::Restart => "Box đang khởi động lại. Trang sẽ hoạt động trở lại sau khoảng một đến hai phút.",
     };
     match request(socket, "POST", action.path()).await {
         Ok((202, _)) => started.to_string(),
-        Ok((409, _)) => "That's already in progress.".to_string(),
-        Ok((404, _)) => "There's nothing to install yet. Check for updates first.".to_string(),
-        Ok((code, body)) => format!("The Box answered {code}: {}", body.trim()),
-        Err(e) => format!("Couldn't ask the Box: {e}"),
+        Ok((409, _)) => "Tác vụ này đang được thực hiện.".to_string(),
+        Ok((404, _)) => "Chưa có bản cập nhật để cài. Hãy kiểm tra cập nhật trước.".to_string(),
+        Ok((code, body)) => format!("Box trả về {code}: {}", body.trim()),
+        Err(e) => format!("Không thể gửi yêu cầu tới Box: {e}"),
     }
 }
 
@@ -277,7 +277,7 @@ mod tests {
         assert_eq!(status_at(socket).await.unwrap().os.version, "0.50");
         assert_eq!(
             start_at(socket, Action::Check).await,
-            "That's already in progress."
+            "Tác vụ này đang được thực hiện."
         );
         let _ = std::fs::remove_dir_all(&dir);
     }

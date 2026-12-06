@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,56 +7,56 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Settings</h1>
+        <h1>Cài đặt</h1>
     </div>
 
     <div class="icon-list">
         <a href="/backups" class="icon-list-item">
             <span class="icon-list-icon" style="background:#16a34a;">&#128190;</span>
             <span class="icon-list-text">
-                <strong>Backups</strong>
-                <span>Create, schedule, upload, and restore backups</span>
+                <strong>Sao lưu</strong>
+                <span>Tạo, lên lịch, tải lên và khôi phục bản sao lưu</span>
             </span>
         </a>
         <a href="/updates" class="icon-list-item">
             <span class="icon-list-icon" style="background:#7c3aed;">&#128260;</span>
             <span class="icon-list-text">
-                <strong>Software updates</strong>
-                <span>This app, the Box's system, and Tailscale</span>
+                <strong>Cập nhật phần mềm</strong>
+                <span>Ứng dụng này, hệ thống Box và Tailscale</span>
             </span>
         </a>
         <a href="/security" class="icon-list-item">
             <span class="icon-list-icon" style="background:#dc2626;">&#128274;</span>
             <span class="icon-list-text">
-                <strong>Security</strong>
-                <span>Login activity, lockouts, and banned IPs</span>
+                <strong>Bảo mật</strong>
+                <span>Hoạt động đăng nhập, khóa truy cập và IP bị chặn</span>
             </span>
         </a>
         <a href="/account" class="icon-list-item">
             <span class="icon-list-icon" style="background:#2563eb;">&#128100;</span>
             <span class="icon-list-text">
-                <strong>Account</strong>
-                <span>Change password, two-factor login</span>
+                <strong>Tài khoản</strong>
+                <span>Đổi mật khẩu, xác thực hai lớp</span>
             </span>
         </a>
         <a href="/settings/google-play" class="icon-list-item">
             <span class="icon-list-icon" style="background:#16a34a;">&#9654;</span>
             <span class="icon-list-text">
                 <strong>Google Play</strong>
-                <span>Account the server uses to add and update Google Play apps</span>
+                <span>Tài khoản máy chủ dùng để thêm và cập nhật ứng dụng Google Play</span>
             </span>
         </a>
         <a href="/settings/provisioning" class="icon-list-item">
             <span class="icon-list-icon" style="background:#0891b2;">&#128241;</span>
             <span class="icon-list-text">
-                <strong>Provisioning</strong>
-                <span>Server URL and Tailscale key used in every device's setup QR code</span>
+                <strong>Thiết lập thiết bị</strong>
+                <span>URL máy chủ và khóa Tailscale dùng trong mã QR thiết lập của mỗi thiết bị</span>
             </span>
         </a>
     </div>
 
     <form method="post" action="/logout" style="margin-top:24px;">
-        <button type="submit" class="button-secondary">Sign out</button>
+        <button type="submit" class="button-secondary">Đăng xuất</button>
     </form>
 </main>
 </body>

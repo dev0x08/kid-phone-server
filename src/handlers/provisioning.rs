@@ -187,7 +187,7 @@ pub async fn provision_form(
 
     Html(
         ProvisionQrTemplate {
-            title: format!("Provision {}", device.name),
+            title: format!("Thiết lập {}", device.name),
             missing_server_url: settings.server_url.is_empty(),
             wifi_ssid: ssid.to_string(),
             device,

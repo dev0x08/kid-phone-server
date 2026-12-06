@@ -135,7 +135,7 @@ pub async fn check_and_ban_ip_if_needed(db: &sqlx::SqlitePool, ip: &str) {
         .bind(ip)
         .bind(format!("+{IP_BAN_HOURS} hours"))
         .bind(format!(
-            "{recent_failures} failed login attempts within {IP_FAILURE_WINDOW_MINUTES} minutes"
+            "{recent_failures} lần đăng nhập thất bại trong {IP_FAILURE_WINDOW_MINUTES} phút"
         ))
         .execute(db)
         .await
@@ -146,7 +146,7 @@ pub async fn check_and_ban_ip_if_needed(db: &sqlx::SqlitePool, ip: &str) {
             "ip_banned",
             None,
             Some(ip),
-            Some(&format!("{recent_failures} failed attempts")),
+            Some(&format!("{recent_failures} lần thử thất bại")),
         )
         .await;
     }

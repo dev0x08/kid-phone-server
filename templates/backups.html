@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,7 +7,7 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Backups</h1>
+        <h1>Sao lưu</h1>
     </div>
 
     {% if let Some(s) = success %}
@@ -18,35 +18,35 @@
     {% endif %}
 
     <div class="card">
-        <p class="subtitle">A backup is a snapshot of the whole database, zipped into one file. Download a copy somewhere off the Pi's SD card every so often.</p>
+        <p class="subtitle">Bản sao lưu là ảnh chụp toàn bộ cơ sở dữ liệu, nén trong một tệp. Hãy định kỳ tải một bản sao ra ngoài thẻ SD của Pi.</p>
 
         <form method="post" action="/backups/create">
-            <button type="submit">Create backup now</button>
+            <button type="submit">Tạo bản sao lưu ngay</button>
         </form>
 
         <details style="margin-top:16px;">
-            <summary class="button-small button-secondary" style="list-style:none; display:inline-block; cursor:pointer;">Upload a backup from elsewhere&hellip;</summary>
+            <summary class="button-small button-secondary" style="list-style:none; display:inline-block; cursor:pointer;">Tải lên bản sao lưu từ nơi khác&hellip;</summary>
             <form method="post" action="/backups/upload" enctype="multipart/form-data" style="margin-top:12px; max-width:420px;">
-                <label for="backup_file">Backup .zip file (e.g. one downloaded earlier, or recovered from an external drive)</label>
+                <label for="backup_file">Tệp sao lưu .zip (ví dụ bản đã tải xuống hoặc khôi phục từ ổ ngoài)</label>
                 <input type="file" id="backup_file" name="file" accept=".zip" style="margin-bottom:12px;">
-                <button type="submit" class="button-small">Upload</button>
+                <button type="submit" class="button-small">Tải lên</button>
             </form>
         </details>
     </div>
 
     <div class="card">
-        <h2>Existing backups</h2>
+        <h2>Bản sao lưu hiện có</h2>
         {% if backups.is_empty() %}
-        <p class="empty-state">No backups yet.</p>
+        <p class="empty-state">Chưa có bản sao lưu.</p>
         {% else %}
         <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>File</th>
-                    <th>Size</th>
-                    <th>Created</th>
-                    <th>Actions</th>
+                    <th>Tệp</th>
+                    <th>Dung lượng</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -56,21 +56,21 @@
                     <td>{{ b.size_display }}</td>
                     <td>{{ b.created_display }}</td>
                     <td class="admin-actions">
-                        <a href="/backups/{{ b.filename }}/download" class="button-small">Download</a>
+                        <a href="/backups/{{ b.filename }}/download" class="button-small">Tải xuống</a>
                         <details style="display:inline-block;">
-                            <summary class="button-small button-danger" style="display:inline-block; cursor:pointer;">Delete&hellip;</summary>
+                            <summary class="button-small button-danger" style="display:inline-block; cursor:pointer;">Xóa&hellip;</summary>
                             <form method="post" action="/backups/{{ b.filename }}/delete" style="margin-top:8px; min-width:200px;">
-                                <div class="error" style="margin-bottom:8px;">Delete this backup? This can't be undone.</div>
-                                <button type="submit" class="button-small button-danger">Yes, delete it</button>
+                                <div class="error" style="margin-bottom:8px;">Xóa bản sao lưu này? Không thể hoàn tác.</div>
+                                <button type="submit" class="button-small button-danger">Có, xóa bản sao lưu</button>
                             </form>
                         </details>
                         <details style="display:inline-block;">
-                            <summary class="button-small button-secondary" style="display:inline-block; cursor:pointer;">Restore&hellip;</summary>
+                            <summary class="button-small button-secondary" style="display:inline-block; cursor:pointer;">Khôi phục&hellip;</summary>
                             <form method="post" action="/backups/{{ b.filename }}/restore" style="margin-top:8px; min-width:280px;">
-                                <div class="error" style="margin-bottom:8px;">This stops the app, replaces the live database with this backup, and restarts it. Whatever is currently live will be overwritten (a safety copy of it is kept automatically, but this still can't be casually undone).</div>
-                                <label for="confirm_{{ b.filename }}">Type the filename ({{ b.filename }}) to confirm</label>
+                                <div class="error" style="margin-bottom:8px;">Thao tác này dừng ứng dụng, thay cơ sở dữ liệu hiện tại bằng bản sao lưu rồi khởi động lại. Dữ liệu hiện tại sẽ bị ghi đè (hệ thống tự giữ một bản dự phòng, nhưng không thể dễ dàng hoàn tác).</div>
+                                <label for="confirm_{{ b.filename }}">Nhập tên tệp ({{ b.filename }}) để xác nhận</label>
                                 <input type="text" id="confirm_{{ b.filename }}" name="confirm_filename" placeholder="{{ b.filename }}">
-                                <button type="submit" class="button-small button-danger">Restore this backup</button>
+                                <button type="submit" class="button-small button-danger">Khôi phục bản sao lưu này</button>
                             </form>
                         </details>
                     </td>
@@ -83,69 +83,69 @@
     </div>
 
     <div class="card">
-        <h2 class="section-title" style="margin-top:0;">Scheduled backups</h2>
-        <p class="subtitle">Automatically create a backup on this schedule, and optionally keep a second copy on an external drive.</p>
-        <div class="success"><strong>Currently scheduled:</strong> {{ schedule_summary }}</div>
+        <h2 class="section-title" style="margin-top:0;">Lịch sao lưu</h2>
+        <p class="subtitle">Tự động sao lưu theo lịch này và tùy chọn giữ thêm bản sao trên ổ đĩa ngoài.</p>
+        <div class="success"><strong>Lịch hiện tại:</strong> {{ schedule_summary }}</div>
         {% if on_box %}
-        <p class="hint">Backups are kept on the Box's own card. Download one now and then to keep a copy somewhere else too.</p>
+        <p class="hint">Bản sao lưu được giữ trên thẻ của Box. Hãy định kỳ tải xuống để giữ thêm bản sao ở nơi khác.</p>
         {% else %}
-        <p class="hint">External drive at {{ external_mount }}: {% if external_drive_mounted %}<strong>connected</strong>{% else %}not connected{% endif %}</p>
+        <p class="hint">Ổ đĩa ngoài tại {{ external_mount }}: {% if external_drive_mounted %}<strong>đã kết nối</strong>{% else %}chưa kết nối{% endif %}</p>
         {% endif %}
 
         <form method="post" action="/backups/schedule" style="max-width:420px;">
-            <label for="frequency">How often</label>
+            <label for="frequency">Tần suất</label>
             <select id="frequency" name="frequency" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text); margin-bottom:16px;">
-                <option value="daily" {% if schedule.frequency == "daily" %}selected{% endif %}>Daily</option>
-                <option value="weekly" {% if schedule.frequency == "weekly" %}selected{% endif %}>Weekly</option>
-                <option value="monthly" {% if schedule.frequency == "monthly" %}selected{% endif %}>Monthly</option>
+                <option value="daily" {% if schedule.frequency == "daily" %}selected{% endif %}>Hằng ngày</option>
+                <option value="weekly" {% if schedule.frequency == "weekly" %}selected{% endif %}>Hằng tuần</option>
+                <option value="monthly" {% if schedule.frequency == "monthly" %}selected{% endif %}>Hằng tháng</option>
             </select>
 
-            <label for="day_of_week">Day of week (used if weekly)</label>
+            <label for="day_of_week">Ngày trong tuần (nếu sao lưu hằng tuần)</label>
             <select id="day_of_week" name="day_of_week" style="width:100%; padding:10px 12px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); color:var(--color-text); margin-bottom:16px;">
-                <option value="0" {% if schedule.day_of_week == "0" %}selected{% endif %}>Sunday</option>
-                <option value="1" {% if schedule.day_of_week == "1" %}selected{% endif %}>Monday</option>
-                <option value="2" {% if schedule.day_of_week == "2" %}selected{% endif %}>Tuesday</option>
-                <option value="3" {% if schedule.day_of_week == "3" %}selected{% endif %}>Wednesday</option>
-                <option value="4" {% if schedule.day_of_week == "4" %}selected{% endif %}>Thursday</option>
-                <option value="5" {% if schedule.day_of_week == "5" %}selected{% endif %}>Friday</option>
-                <option value="6" {% if schedule.day_of_week == "6" %}selected{% endif %}>Saturday</option>
+                <option value="0" {% if schedule.day_of_week == "0" %}selected{% endif %}>Chủ nhật</option>
+                <option value="1" {% if schedule.day_of_week == "1" %}selected{% endif %}>Thứ hai</option>
+                <option value="2" {% if schedule.day_of_week == "2" %}selected{% endif %}>Thứ ba</option>
+                <option value="3" {% if schedule.day_of_week == "3" %}selected{% endif %}>Thứ tư</option>
+                <option value="4" {% if schedule.day_of_week == "4" %}selected{% endif %}>Thứ năm</option>
+                <option value="5" {% if schedule.day_of_week == "5" %}selected{% endif %}>Thứ sáu</option>
+                <option value="6" {% if schedule.day_of_week == "6" %}selected{% endif %}>Thứ bảy</option>
             </select>
 
-            <label for="day_of_month">Day of month (used if monthly, 1-28)</label>
+            <label for="day_of_month">Ngày trong tháng (nếu sao lưu hằng tháng, 1-28)</label>
             <input type="number" id="day_of_month" name="day_of_month" min="1" max="28" value="{{ schedule.day_of_month }}">
 
-            <label for="backup_time">Time</label>
+            <label for="backup_time">Giờ</label>
             <input type="time" id="backup_time" name="backup_time" value="{{ schedule.backup_time }}">
 
-            <label for="retention_count">Keep this many backups (older ones are deleted automatically, 0 = keep all)</label>
+            <label for="retention_count">Số bản sao lưu cần giữ (tự xóa bản cũ, 0 = giữ tất cả)</label>
             <input type="number" id="retention_count" name="retention_count" min="0" max="3650" value="{{ schedule.retention_count }}">
 
             {% if !on_box %}
-            <label class="checkbox-row"><input type="checkbox" name="external_copy_enabled" value="1" {% if schedule.external_copy_enabled %}checked{% endif %}> Also copy backups to the external drive at {{ external_mount }}, if connected</label>
+            <label class="checkbox-row"><input type="checkbox" name="external_copy_enabled" value="1" {% if schedule.external_copy_enabled %}checked{% endif %}> Sao chép thêm bản sao lưu vào ổ ngoài tại {{ external_mount }} nếu đã kết nối</label>
 
-            <label class="checkbox-row"><input type="checkbox" name="continuous_mirror_enabled" value="1" {% if schedule.continuous_mirror_enabled %}checked{% endif %}> Continuously mirror live data to the external drive every 1-2 minutes (a much tighter recovery window than the snapshots above, same external drive)</label>
+            <label class="checkbox-row"><input type="checkbox" name="continuous_mirror_enabled" value="1" {% if schedule.continuous_mirror_enabled %}checked{% endif %}> Liên tục sao chép dữ liệu hiện tại sang ổ ngoài mỗi 1-2 phút (giảm khoảng thời gian mất dữ liệu so với bản sao lưu ở trên, dùng cùng ổ ngoài)</label>
             {% endif %}
 
-            <button type="submit" style="margin-top:8px;">Save schedule</button>
+            <button type="submit" style="margin-top:8px;">Lưu lịch</button>
         </form>
     </div>
 
     {% if !on_box %}
     <div class="card">
-        <h2 class="section-title" style="margin-top:0;">External drive</h2>
+        <h2 class="section-title" style="margin-top:0;">Ổ đĩa ngoài</h2>
         {% if removable_drives.is_empty() %}
-        <p class="empty-state">No removable (USB) drives detected. Plug one in, then refresh this page.</p>
+        <p class="empty-state">Không tìm thấy ổ đĩa di động (USB). Hãy cắm ổ đĩa rồi tải lại trang.</p>
         {% else %}
-        <p class="subtitle">Formatting erases everything on the drive and prepares it for use as the backup destination above.</p>
+        <p class="subtitle">Định dạng sẽ xóa toàn bộ dữ liệu trên ổ đĩa và chuẩn bị để dùng làm nơi sao lưu ở trên.</p>
         {% for d in removable_drives %}
         <div class="drive-card">
             <p><strong>{{ d.device }}</strong> &middot; {{ d.size_display }}</p>
             <form method="post" action="/backups/format-drive">
                 <input type="hidden" name="device" value="{{ d.device }}">
-                <label for="confirm_{{ d.device }}">Type the size shown above ({{ d.size_display }}) to confirm</label>
+                <label for="confirm_{{ d.device }}">Nhập dung lượng hiển thị phía trên ({{ d.size_display }}) để xác nhận</label>
                 <input type="text" id="confirm_{{ d.device }}" name="confirm_size" placeholder="{{ d.size_display }}">
-                <div class="error">This cannot be undone. Everything currently on {{ d.device }} will be permanently erased.</div>
-                <button type="submit" class="button-danger">Format {{ d.device }}</button>
+                <div class="error">Không thể hoàn tác. Toàn bộ dữ liệu hiện tại trên {{ d.device }} sẽ bị xóa vĩnh viễn.</div>
+                <button type="submit" class="button-danger">Định dạng {{ d.device }}</button>
             </form>
         </div>
         {% endfor %}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 {% if progress.is_some() %}
@@ -19,26 +19,26 @@
 
     {% if let Some(p) = progress %}
     <div class="card check-progress">
-        <p><span class="spinner" aria-hidden="true"></span> <strong>Checking for updates:</strong> {{ p.stage }}{% if let Some(percent) = p.percent %} {{ percent }}%{% endif %}</p>
+        <p><span class="spinner" aria-hidden="true"></span> <strong>Đang kiểm tra cập nhật:</strong> {{ p.stage }}{% if let Some(percent) = p.percent %} {{ percent }}%{% endif %}</p>
         {% if let Some(percent) = p.percent %}
         <progress max="100" value="{{ percent }}" style="width:100%;"></progress>
         {% endif %}
-        <p class="hint">You can leave this page - the check keeps going on the server. Big apps can take a few minutes to download.</p>
+        <p class="hint">Bạn có thể rời trang; máy chủ vẫn tiếp tục kiểm tra. Ứng dụng lớn có thể mất vài phút để tải xuống.</p>
     </div>
     {% endif %}
 
     {% if app.is_launcher %}
-    <p class="hint">This is the launcher app itself - it's always installed on every device and can't be removed from this list.</p>
+    <p class="hint">Đây chính là launcher, luôn được cài trên mọi thiết bị và không thể xóa khỏi danh sách này.</p>
     {% endif %}
 
     {% if app.has_pending() %}
     <div class="card">
         {% if app.needs_review() %}
-        <h2>Waiting for your review</h2>
+        <h2>Đang chờ bạn xét duyệt</h2>
         {% else %}
-        <h2>Update waiting</h2>
+        <h2>Bản cập nhật đang chờ</h2>
         {% endif %}
-        <p>New release: <strong>{% if let Some(tag) = app.pending_release_tag %}{{ tag }}{% endif %}</strong>{% if let Some(found) = app.pending_found_at %} <span class="subtitle">(found {{ found }})</span>{% endif %}</p>
+        <p>Bản phát hành mới: <strong>{% if let Some(tag) = app.pending_release_tag %}{{ tag }}{% endif %}</strong>{% if let Some(found) = app.pending_found_at %} <span class="subtitle">(tìm thấy {{ found }})</span>{% endif %}</p>
         {% if app.needs_review() %}
         <div class="error">
             {% for reason in app.pending_reasons() %}
@@ -46,91 +46,91 @@
             {% endfor %}
         </div>
         {% else if let Some(after) = app.pending_publish_after %}
-        <p>Goes to phones automatically after <strong>{{ after }}</strong> (UTC), unless you reject it first. The wait gives time for a broken or bad release to be noticed and pulled.</p>
+        <p>Tự động gửi tới điện thoại sau <strong>{{ after }}</strong> (UTC), trừ khi bạn từ chối trước đó. Khoảng chờ giúp phát hiện và thu hồi bản phát hành lỗi.</p>
         {% endif %}
         {% if let Some(apk) = app.pending_apk() %}
         {% include "partials/apk_facts.html" %}
         {% endif %}
         <form method="post" action="/apps/tracked/{{ app.id }}/publish-pending" style="display:inline;">
-            <button type="submit">{% if app.needs_review() %}Approve and publish{% else %}Publish now{% endif %}</button>
+            <button type="submit">{% if app.needs_review() %}Duyệt và phát hành{% else %}Phát hành ngay{% endif %}</button>
         </form>
         <form method="post" action="/apps/tracked/{{ app.id }}/reject-pending" style="display:inline;">
-            <button type="submit" class="button-secondary">Reject</button>
+            <button type="submit" class="button-secondary">Từ chối</button>
         </form>
-        <p class="hint">Rejecting deletes this download. It won't be offered again; the next new release will be.</p>
+        <p class="hint">Từ chối sẽ xóa bản tải xuống này. Bản này không được đề xuất lại; chỉ bản phát hành mới tiếp theo được đề xuất.</p>
     </div>
     {% endif %}
 
     <div class="card">
-        <h2>Details</h2>
+        <h2>Chi tiết</h2>
         <form method="post" action="/apps/tracked/{{ app.id }}/edit">
-            <label for="name">Name</label>
+            <label for="name">Tên</label>
             <input type="text" id="name" name="name" value="{{ app.name }}" required>
 
             {% if app.source_type == "github" %}
-            <label for="github_repo">GitHub repo</label>
-            <input type="text" id="github_repo" name="github_repo" value="{{ app.github_repo }}" placeholder="e.g. tailscale/tailscale-android">
-            <p class="hint">Paste the repo URL, its Releases page, or just "owner/repo" - any of those work.</p>
+            <label for="github_repo">Repository GitHub</label>
+            <input type="text" id="github_repo" name="github_repo" value="{{ app.github_repo }}" placeholder="Ví dụ: tailscale/tailscale-android">
+            <p class="hint">Dán URL repo, trang Releases hoặc chỉ "owner/repo".</p>
 
-            <label for="asset_pattern">Asset filename filter (optional)</label>
-            <input type="text" id="asset_pattern" name="asset_pattern" value="{% if let Some(p) = app.asset_pattern %}{{ p }}{% endif %}" placeholder="Leave blank to use the first .apk found">
+            <label for="asset_pattern">Bộ lọc tên tệp (tùy chọn)</label>
+            <input type="text" id="asset_pattern" name="asset_pattern" value="{% if let Some(p) = app.asset_pattern %}{{ p }}{% endif %}" placeholder="Để trống để dùng tệp .apk đầu tiên">
             {% endif %}
 
-            <button type="submit">Save</button>
+            <button type="submit">Lưu</button>
         </form>
     </div>
 
     <div class="card">
-        <h2>Status</h2>
+        <h2>Trạng thái</h2>
         {% if app.source_type == "github" %}
-        <p>Source: <a href="https://github.com/{{ app.github_repo }}">{{ app.github_repo }}</a></p>
+        <p>Nguồn: <a href="https://github.com/{{ app.github_repo }}">{{ app.github_repo }}</a></p>
         {% else if app.source_type == "play" %}
-        <p>Source: Google Play - <a href="https://play.google.com/store/apps/details?id={{ app.package_name }}" target="_blank" rel="noopener">{{ app.package_name }}</a> <span class="subtitle">(via the account in <a href="/settings/google-play">Settings → Google Play</a>)</span></p>
+        <p>Nguồn: Google Play - <a href="https://play.google.com/store/apps/details?id={{ app.package_name }}" target="_blank" rel="noopener">{{ app.package_name }}</a> <span class="subtitle">(qua tài khoản trong <a href="/settings/google-play">Cài đặt → Google Play</a>)</span></p>
         {% else %}
-        <p>Source: manually uploaded</p>
+        <p>Nguồn: tải lên thủ công</p>
         {% endif %}
         {% if let Some(tag) = app.latest_release_tag %}
-        <p>Release on phones: <strong>{{ tag }}</strong></p>
+        <p>Bản phát hành trên điện thoại: <strong>{{ tag }}</strong></p>
         {% let split_count = app.latest_splits().len() %}
         {% if split_count > 0 %}
-        <p class="subtitle">Comes as {{ split_count + 1 }} pieces (a main APK plus {{ split_count }} split APKs), installed together - phones need launcher v0.55.0 or newer for this app.</p>
+        <p class="subtitle">Gồm {{ split_count + 1 }} phần (APK chính và {{ split_count }} APK phụ) được cài cùng nhau. Điện thoại cần launcher v0.55.0 trở lên.</p>
         {% endif %}
         {% if let Some(apk) = app.latest_apk() %}
         {% include "partials/apk_facts.html" %}
         {% endif %}
         {% else %}
-        <p class="subtitle">No release published yet.</p>
+        <p class="subtitle">Chưa phát hành phiên bản nào.</p>
         {% endif %}
         {% if let Some(e) = app.last_check_error %}
-        <div class="error">Last update check failed: {{ e }}</div>
+        <div class="error">Lần kiểm tra cập nhật cuối thất bại: {{ e }}</div>
         {% endif %}
         {% if app.source_type == "play" %}
         {% else if app.package_name.is_empty() %}
-        <p class="subtitle">Android package: not detected yet - fills in automatically the first time a device reports this app newly installed.</p>
+        <p class="subtitle">Package Android: chưa phát hiện, tự điền khi thiết bị báo cáo đã cài ứng dụng lần đầu.</p>
         {% else %}
-        <p>Android package: <strong>{{ app.package_name }}</strong> <span class="subtitle">(detected automatically, not typed in)</span></p>
+        <p>Package Android: <strong>{{ app.package_name }}</strong> <span class="subtitle">(tự phát hiện, không nhập thủ công)</span></p>
         <form method="post" action="/apps/tracked/{{ app.id }}/forget-package-name" style="display:inline;">
-            <button type="submit" class="button-secondary">Wrong app? Forget detected package</button>
+            <button type="submit" class="button-secondary">Sai ứng dụng? Xóa package đã phát hiện</button>
         </form>
         {% endif %}
         {% if let Some(checked) = app.last_checked_at %}
-        <p class="subtitle">Last checked {{ checked }}</p>
+        <p class="subtitle">Lần kiểm tra cuối: {{ checked }}</p>
         {% endif %}
     </div>
 
     {% if app.source_type == "github" || app.source_type == "play" %}
     <div class="card">
         <form method="post" action="/apps/tracked/{{ app.id }}/check">
-            <button type="submit" data-busy="Starting…" {% if progress.is_some() %}disabled{% endif %}>Check now</button>
+            <button type="submit" data-busy="Đang bắt đầu…" {% if progress.is_some() %}disabled{% endif %}>Kiểm tra ngay</button>
         </form>
     </div>
 
     {% if !app.is_launcher %}
     <div class="card">
         <form method="post" action="/apps/tracked/{{ app.id }}/hold-days">
-            <label for="hold_days">Wait before updating phones (days)</label>
+            <label for="hold_days">Thời gian chờ trước khi cập nhật điện thoại (ngày)</label>
             <input type="number" id="hold_days" name="hold_days" min="0" max="30" value="{{ app.hold_days }}" onchange="this.form.submit()">
-            <p class="hint">A new release waits this long before going to phones, so a broken or bad release has time to be noticed and pulled. 0 means no wait. Releases that need your review always wait for you, whatever this says.</p>
+            <p class="hint">Bản phát hành mới chờ khoảng thời gian này trước khi gửi tới điện thoại, để phát hiện và thu hồi bản lỗi. 0 là không chờ. Bản cần xét duyệt luôn chờ bạn, bất kể cài đặt này.</p>
         </form>
     </div>
     {% endif %}
@@ -140,23 +140,23 @@
         <form method="post" action="/apps/tracked/{{ app.id }}/include-prereleases">
             <label class="checkbox-row">
                 <input type="checkbox" name="include_prereleases" value="on" {% if app.include_prereleases %}checked{% endif %} onchange="this.form.submit()">
-                Include pre-releases
+                Bao gồm bản phát hành thử nghiệm
             </label>
-            <p class="hint">Needed for a repo that only ever publishes to a rolling/pre-release tag - otherwise a repo with no full releases will never be found.</p>
+            <p class="hint">Cần thiết với repo chỉ phát hành qua nhãn liên tục hoặc thử nghiệm; nếu không sẽ không tìm thấy bản phát hành.</p>
         </form>
     </div>
     {% endif %}
     {% else %}
     <div class="card">
-        <h2>Upload a new release</h2>
+        <h2>Tải lên bản phát hành mới</h2>
         <form method="post" action="/apps/tracked/{{ app.id }}/upload" enctype="multipart/form-data" data-upload-progress>
-            <label for="release_label">Release label</label>
-            <input type="text" id="release_label" name="release_label" placeholder="e.g. 1.2.0" required>
+            <label for="release_label">Nhãn bản phát hành</label>
+            <input type="text" id="release_label" name="release_label" placeholder="Ví dụ: 1.2.0" required>
 
-            <label for="apk">APK file</label>
+            <label for="apk">Tệp APK</label>
             <input type="file" id="apk" name="apk" accept=".apk" required>
 
-            <button type="submit">Upload</button>
+            <button type="submit">Tải lên</button>
             <progress class="upload-bar" max="100" hidden style="width:100%; margin-top:12px;"></progress>
             <p class="subtitle upload-status" hidden aria-live="polite"></p>
         </form>
@@ -167,7 +167,7 @@
         <form method="post" action="/apps/tracked/{{ app.id }}/enabled">
             <label class="checkbox-row">
                 <input type="checkbox" name="enabled" value="on" {% if app.enabled %}checked{% endif %} onchange="this.form.submit()">
-                Enabled - {% if app.source_type == "github" || app.source_type == "play" %}checked automatically every hour{% else %}pushed to devices when synced{% endif %}
+                Đã bật - {% if app.source_type == "github" || app.source_type == "play" %}tự kiểm tra mỗi giờ{% else %}gửi tới thiết bị khi đồng bộ{% endif %}
             </label>
         </form>
     </div>
@@ -176,19 +176,19 @@
         <form method="post" action="/apps/tracked/{{ app.id }}/is-launcher">
             <label class="checkbox-row">
                 <input type="checkbox" name="is_launcher" value="on" {% if app.is_launcher %}checked{% endif %} onchange="this.form.submit()">
-                This is the launcher app
+                Đây là ứng dụng launcher
             </label>
-            <p class="hint">Marks this row as the launcher/MDM agent itself - it becomes permanently installed on every device (can't be unchecked on a device's own page) and can't be removed from this list. There should be exactly one app marked this way.</p>
+            <p class="hint">Đánh dấu ứng dụng là launcher/MDM chính, luôn được cài trên mỗi thiết bị (không thể bỏ chọn tại trang thiết bị) và không thể xóa khỏi danh sách này. Chỉ nên có một ứng dụng được đánh dấu.</p>
         </form>
     </div>
 
     {% if !app.is_launcher %}
     <div class="card">
         <details>
-            <summary class="button-danger" style="display:inline-block; cursor:pointer; list-style:none;">Remove this app&hellip;</summary>
+            <summary class="button-danger" style="display:inline-block; cursor:pointer; list-style:none;">Xóa ứng dụng này&hellip;</summary>
             <form method="post" action="/apps/tracked/{{ app.id }}/delete" style="margin-top:12px;">
-                <div class="error">This stops tracking {{ app.name }} and deletes its cached APK. Devices already running it are unaffected.</div>
-                <button type="submit" class="button-danger">Yes, remove {{ app.name }}</button>
+                <div class="error">Ngừng theo dõi {{ app.name }} và xóa APK đã lưu đệm. Không ảnh hưởng thiết bị đang chạy ứng dụng.</div>
+                <button type="submit" class="button-danger">Có, xóa {{ app.name }}</button>
             </form>
         </details>
     </div>

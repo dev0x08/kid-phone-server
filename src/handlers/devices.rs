@@ -38,11 +38,11 @@ pub async fn list_devices(State(state): State<AppState>) -> impl IntoResponse {
         .into_iter()
         .map(|d| {
             let status_text = if d.enrolled_at.is_none() {
-                "Not enrolled yet".to_string()
+                "Chưa đăng ký".to_string()
             } else {
                 match &d.last_seen_at {
-                    Some(t) => format!("Last seen {t}"),
-                    None => "Enrolled, not seen yet".to_string(),
+                    Some(t) => format!("Kết nối lần cuối: {t}"),
+                    None => "Đã đăng ký, chưa kết nối".to_string(),
                 }
             };
             DeviceListRow {
@@ -55,7 +55,7 @@ pub async fn list_devices(State(state): State<AppState>) -> impl IntoResponse {
 
     Html(
         DevicesListTemplate {
-            title: "Devices".to_string(),
+            title: "Thiết bị".to_string(),
             devices: rows,
         }
         .render()
@@ -72,7 +72,7 @@ struct DeviceAddTemplate {
 pub async fn new_device_form() -> impl IntoResponse {
     Html(
         DeviceAddTemplate {
-            title: "Add a device".to_string(),
+            title: "Thêm thiết bị".to_string(),
         }
         .render()
         .unwrap(),
@@ -171,7 +171,7 @@ struct UnifiedAppRow {
     /// Ticked to install but not on the phone yet - progress.js keeps polling while any row is.
     awaiting_install: bool,
     /// Already on the phone, so any progress is an update ("Updating 45%"), and once its download
-    /// is done it's "Installed" again rather than "Installing…".
+    /// is done it's "Đã cài đặt" again rather than "Đang cài đặt…".
     is_update: bool,
     /// Precomputed rather than compared in the template (`status == AppRowStatus::NotInstalled`) -
     /// flags a catalog app that's checked but has nothing to actually push yet (no GitHub release
@@ -228,7 +228,7 @@ struct DeviceDetailTemplate {
     lock_override: Option<String>,
     /// e.g. "for another 45 min" - empty when the override has no end time.
     lock_override_remaining: String,
-    /// Plain-language lock state from the last status report ("Locked (bedtime)" etc).
+    /// Plain-language lock state from the last status report ("Đã khóa (giờ ngủ)" etc).
     lock_state_label: String,
     /// This device's app groups, one line each - see `handlers::app_groups::summaries`.
     app_groups: Vec<AppGroupSummary>,
@@ -251,7 +251,7 @@ struct VpnBypassRow {
 struct InstallStatusEntry {
     percent: i64,
     failed: bool,
-    /// " from Google Play" etc, or empty - see [source_suffix].
+    /// " từ Google Play" etc, or empty - see [source_suffix].
     source: &'static str,
 }
 
@@ -264,9 +264,9 @@ const PLAY_STORE_PAUSE_LAUNCHER_VERSION_CODE: i64 = 143;
 /// src/direct.rs) from one off this server. Empty for older launchers, which don't say.
 fn source_suffix(source: Option<&str>) -> &'static str {
     match source {
-        Some("google_play") => " from Google Play",
-        Some("github") => " from GitHub",
-        Some("server") => " from this server",
+        Some("google_play") => " từ Google Play",
+        Some("github") => " từ GitHub",
+        Some("server") => " từ máy chủ này",
         _ => "",
     }
 }
@@ -315,32 +315,31 @@ fn install_failure_text(message: &str) -> String {
     let hints = [
         (
             "INSTALL_FAILED_OLDER_SDK",
-            "needs a newer Android version than this device has",
+            "yêu cầu phiên bản Android mới hơn phiên bản trên thiết bị này",
         ),
         (
             "INSTALL_FAILED_UPDATE_INCOMPATIBLE",
-            "a copy of this app signed by a different developer key is already on the device - \
-             uninstall that copy first",
+            "thiết bị đã có ứng dụng được ký bằng khóa nhà phát triển khác - hãy gỡ bản đó trước",
         ),
         (
             "INSTALL_FAILED_VERSION_DOWNGRADE",
-            "the device already has a newer version of this app",
+            "thiết bị đã có phiên bản mới hơn của ứng dụng này",
         ),
         (
             "INSTALL_FAILED_INSUFFICIENT_STORAGE",
-            "not enough free storage on the device",
+            "thiết bị không đủ dung lượng trống",
         ),
         (
             "INSTALL_FAILED_MISSING_SPLIT",
-            "a piece of this app is missing",
+            "ứng dụng thiếu một thành phần",
         ),
         (
             "INSTALL_FAILED_NO_MATCHING_ABIS",
-            "this app isn't built for this device's processor",
+            "ứng dụng không hỗ trợ bộ xử lý của thiết bị",
         ),
         (
             "Download failed",
-            "the device couldn't download it from this server",
+            "thiết bị không thể tải xuống từ máy chủ này",
         ),
     ];
     match hints.iter().find(|(code, _)| message.contains(code)) {
@@ -352,10 +351,10 @@ fn install_failure_text(message: &str) -> String {
 /// Turns the device's reported `LockReason` enum name into something a parent can read.
 fn lock_reason_label(reason: &str) -> String {
     match reason {
-        "NONE" => "Unlocked".to_string(),
-        "BEDTIME" => "Locked (bedtime)".to_string(),
-        "SCREEN_TIME" => "Locked (outside screen time hours)".to_string(),
-        "PARENT" => "Locked (by a parent)".to_string(),
+        "NONE" => "Đã mở khóa".to_string(),
+        "BEDTIME" => "Đã khóa (giờ ngủ)".to_string(),
+        "SCREEN_TIME" => "Đã khóa (ngoài khung giờ)".to_string(),
+        "PARENT" => "Đã khóa (bởi phụ huynh)".to_string(),
         other => other.to_string(),
     }
 }
@@ -365,9 +364,9 @@ pub(crate) fn remaining_label(until_ms: i64, now_ms: i64) -> String {
     let minutes = ((until_ms - now_ms).max(0) + 59_999) / 60_000;
     let (h, m) = (minutes / 60, minutes % 60);
     match (h, m) {
-        (0, m) => format!("for another {m} min"),
-        (h, 0) => format!("for another {h} h"),
-        (h, m) => format!("for another {h} h {m} min"),
+        (0, m) => format!("trong {m} phút nữa"),
+        (h, 0) => format!("trong {h} giờ nữa"),
+        (h, m) => format!("trong {h} giờ {m} phút nữa"),
     }
 }
 
@@ -380,7 +379,7 @@ pub async fn view_device(State(state): State<AppState>, Path(id): Path<i64>) -> 
         .flatten();
 
     let Some(device) = device else {
-        return (axum::http::StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
 
     let policy =
@@ -476,27 +475,27 @@ pub async fn view_device(State(state): State<AppState>, Path(id): Path<i64>) -> 
             .iter()
             .find(|t| !t.package_name.is_empty() && t.package_name == app.package_name);
         // An update on its way - only while it's downloading: once the phone reports 100% the
-        // installed version is about to be replaced, so "Installed" is right again.
+        // installed version is about to be replaced, so "Đã cài đặt" is right again.
         let updating = tracked_match
             .and_then(|t| install_progress.get(&t.id))
             .filter(|(percent, failed, _, _)| !failed && *percent < 100);
         let checked = allowed.contains(&app.package_name);
         apps.push(UnifiedAppRow {
             status_label: match updating {
-                Some((percent, _, _, source)) => format!("Updating {percent}%{source}"),
+                Some((percent, _, _, source)) => format!("Đang cập nhật {percent}%{source}"),
                 // On the phone but not set up for this user - see InstalledApp::installed.
-                None if !app.installed && checked => "Setting up on the phone…".to_string(),
-                None if !app.installed => "Not set up on the phone".to_string(),
+                None if !app.installed && checked => "Đang thiết lập trên điện thoại…".to_string(),
+                None if !app.installed => "Chưa thiết lập trên điện thoại".to_string(),
                 // Launcher v0.58.1+ pauses rather than hides it when it's not allowed, so games
-                // can still use it in the background - "Preinstalled" + unticked read as off.
+                // can still use it in the background - "Cài đặt sẵn" + unticked read as off.
                 None if app.package_name == PLAY_STORE_PACKAGE
                     && !checked
                     && launcher_version_code >= PLAY_STORE_PAUSE_LAUNCHER_VERSION_CODE =>
                 {
-                    "Paused - works in the background".to_string()
+                    "Đã tạm dừng - vẫn hoạt động nền".to_string()
                 }
-                None if app.preinstalled => "Preinstalled".to_string(),
-                None => "Installed".to_string(),
+                None if app.preinstalled => "Cài đặt sẵn".to_string(),
+                None => "Đã cài đặt".to_string(),
             },
             is_update: true,
             is_installing: updating.is_some(),
@@ -526,16 +525,16 @@ pub async fn view_device(State(state): State<AppState>, Path(id): Path<i64>) -> 
         let has_release = t.latest_release_tag.is_some();
         let progress = install_progress.get(&t.id);
         let (status_label, is_installing, install_failed) = match progress {
-            Some((_, true, _, _)) => ("Install failed".to_string(), false, true),
+            Some((_, true, _, _)) => ("Cài đặt thất bại".to_string(), false, true),
             // The phone reports 100% once the download is done; Android's own install of a big
             // app can take minutes more after that.
             Some((percent, false, _, _)) if *percent >= 100 => {
-                ("Installing…".to_string(), true, false)
+                ("Đang cài đặt…".to_string(), true, false)
             }
             Some((percent, false, _, source)) => {
-                (format!("Downloading {percent}%{source}"), true, false)
+                (format!("Đang tải {percent}%{source}"), true, false)
             }
-            None => ("Not installed".to_string(), false, false),
+            None => ("Chưa cài đặt".to_string(), false, false),
         };
         let failure_text = match progress {
             Some((_, true, Some(message), _)) => install_failure_text(message),
@@ -567,7 +566,7 @@ pub async fn view_device(State(state): State<AppState>, Path(id): Path<i64>) -> 
         apps.insert(
             0,
             UnifiedAppRow {
-                status_label: "Installed".to_string(),
+                status_label: "Đã cài đặt".to_string(),
                 is_update: true,
                 is_installing: false,
                 install_failed: false,
@@ -924,7 +923,7 @@ pub async fn update_policy(
             event_type,
             Some(&admin.username),
             None,
-            Some(&format!("device {id}")),
+            Some(&format!("Thiết bị {id}")),
         )
         .await;
     }
@@ -1098,7 +1097,7 @@ mod install_failure_tests {
         let text = install_failure_text(
             "INSTALL_FAILED_OLDER_SDK: Requires newer sdk version #35 (current version is #34)",
         );
-        assert!(text.starts_with("needs a newer Android version"));
+        assert!(text.starts_with("yêu cầu phiên bản Android mới hơn"));
         assert!(text.contains("current version is #34"));
         assert_eq!(install_failure_text("something new"), "something new");
     }

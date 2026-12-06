@@ -46,28 +46,23 @@ pub async fn groups_for_device(state: &AppState, device_id: i64) -> Vec<AppGroup
 fn duration_label(minutes: i64) -> String {
     let (h, m) = (minutes / 60, minutes % 60);
     match (h, m) {
-        (0, m) => format!("{m} min"),
-        (h, 0) => format!("{h} h"),
-        (h, m) => format!("{h} h {m} min"),
+        (0, m) => format!("{m} phút"),
+        (h, 0) => format!("{h} giờ"),
+        (h, m) => format!("{h} giờ {m} phút"),
     }
 }
 
 /// "3:00 PM" for a minutes-since-midnight value.
 fn clock_label(minutes: i64) -> String {
     let (h, m) = (minutes / 60 % 24, minutes % 60);
-    let suffix = if h < 12 { "AM" } else { "PM" };
-    let h12 = match h % 12 {
-        0 => 12,
-        h => h,
-    };
-    format!("{h12}:{m:02} {suffix}")
+    format!("{h:02}:{m:02}")
 }
 
 /// The allowed-hours window as text, or None when there isn't one (any time). Same "null or
 /// start == end means no restriction" rule as the phone.
 fn hours_label(start: Option<i64>, end: Option<i64>) -> Option<String> {
     match (start, end) {
-        (Some(s), Some(e)) if s != e => Some(format!("{} to {}", clock_label(s), clock_label(e))),
+        (Some(s), Some(e)) if s != e => Some(format!("{} đến {}", clock_label(s), clock_label(e))),
         _ => None,
     }
 }
@@ -78,9 +73,9 @@ pub struct AppGroupSummary {
     pub name: String,
     /// e.g. "3 apps · 1 h a day · 3:00 PM to 8:00 PM".
     pub rules_label: String,
-    /// e.g. "35 min of 1 h used today" - empty when there's nothing to show yet.
+    /// e.g. "Đã dùng 35 phút/1 giờ hôm nay" - empty when there's nothing to show yet.
     pub usage_label: String,
-    /// e.g. "Available", "Paused by you for another 45 min", "Blocked - time's up for today".
+    /// e.g. "Có thể sử dụng", "Paused by you for another 45 min", "Bị chặn - đã hết thời gian hôm nay".
     pub status_label: String,
     /// The group's apps can't be opened right now.
     pub blocked: bool,
@@ -96,49 +91,48 @@ pub fn summaries(groups: &[AppGroup], now_ms: i64, today: &str) -> Vec<AppGroupS
         .iter()
         .map(|g| {
             let app_count = g.packages().len();
-            let plural = if app_count == 1 { "" } else { "s" };
-            let mut rules = vec![format!("{app_count} app{plural}")];
+            let mut rules = vec![format!("{app_count} ứng dụng")];
             if let Some(limit) = g.daily_limit_minutes {
-                rules.push(format!("{} a day", duration_label(limit)));
+                rules.push(format!("{} mỗi ngày", duration_label(limit)));
             }
             if let Some(hours) = hours_label(g.allowed_start_minutes, g.allowed_end_minutes) {
                 rules.push(hours);
             }
             if rules.len() == 1 {
-                rules.push("no limit or hours set".to_string());
+                rules.push("chưa đặt giới hạn hoặc khung giờ".to_string());
             }
 
             let usage_label = match (g.used_minutes, g.usage_day.as_deref()) {
                 (Some(used), Some(day)) if day == today => {
                     let used = duration_label(used);
                     match g.daily_limit_minutes {
-                        Some(limit) => format!("{used} of {} used today", duration_label(limit)),
-                        None => format!("{used} used today"),
+                        Some(limit) => format!("Đã dùng {used}/{} hôm nay", duration_label(limit)),
+                        None => format!("Đã dùng {used} hôm nay"),
                     }
                 }
                 (Some(used), Some(day)) => {
-                    format!("{} used on {day} (last report)", duration_label(used))
+                    format!("Đã dùng {} vào {day} (báo cáo cuối)", duration_label(used))
                 }
                 _ => String::new(),
             };
 
             let until_text = |until: Option<i64>| match until {
                 Some(u) => remaining_label(u, now_ms),
-                None => "until you change it".to_string(),
+                None => "đến khi bạn thay đổi".to_string(),
             };
             let active_override = g.active_override(now_ms);
             let (status_label, blocked) = match active_override {
-                Some(("pause", until)) => (format!("Paused by you {}", until_text(until)), true),
-                Some((_, until)) => (format!("Allowed by you {}", until_text(until)), false),
+                Some(("pause", until)) => (format!("Bạn đã tạm dừng {}", until_text(until)), true),
+                Some((_, until)) => (format!("Bạn đã cho phép {}", until_text(until)), false),
                 // No parent override - go by what the phone last reported. A "PAUSED" report with
                 // no override left means one just ended and the phone hasn't re-reported yet.
                 None => match g.blocked_reason.as_deref() {
-                    Some("OUTSIDE_HOURS") => ("Blocked - outside allowed hours".to_string(), true),
-                    Some("TIME_UP") => ("Blocked - time's up for today".to_string(), true),
+                    Some("OUTSIDE_HOURS") => ("Bị chặn - ngoài khung giờ".to_string(), true),
+                    Some("TIME_UP") => ("Bị chặn - đã hết thời gian hôm nay".to_string(), true),
                     _ if g.usage_reported_at.is_none() => {
-                        ("Waiting for the phone to pick this up".to_string(), false)
+                        ("Đang chờ điện thoại nhận thay đổi".to_string(), false)
                     }
-                    _ => ("Available".to_string(), false),
+                    _ => ("Có thể sử dụng".to_string(), false),
                 },
             };
 
@@ -155,12 +149,9 @@ pub fn summaries(groups: &[AppGroup], now_ms: i64, today: &str) -> Vec<AppGroupS
         .collect()
 }
 
-const NOTE_OLD_LAUNCHER: &str = "This phone's launcher is too old for app groups - they'll \
-    start working after its next update.";
+const NOTE_OLD_LAUNCHER: &str = "Launcher trên điện thoại quá cũ, chưa hỗ trợ nhóm ứng dụng. Tính năng sẽ hoạt động sau lần cập nhật tiếp theo.";
 
-const NOTE_NO_USAGE_ACCESS: &str = "This phone can't count app time yet, so daily limits don't \
-    apply. On the phone, open the launcher's Settings and tap \"App time tracking\". Allowed hours \
-    and Pause work without it.";
+const NOTE_NO_USAGE_ACCESS: &str = "Điện thoại chưa thể tính thời gian sử dụng nên giới hạn hằng ngày chưa có hiệu lực. Trên điện thoại, mở Cài đặt launcher và chọn \"Theo dõi thời gian sử dụng ứng dụng\". Khung giờ và Tạm dừng vẫn hoạt động.";
 
 /// A warning for the device page/manage page when app groups can't fully work on this phone, or
 /// an empty string when they can.
@@ -222,7 +213,7 @@ pub async fn show_app_groups(
         .ok()
         .flatten();
     let Some(device) = device else {
-        return (axum::http::StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (axum::http::StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
 
     let allowlist: Option<HashSet<String>> =
@@ -292,7 +283,7 @@ pub async fn show_app_groups(
                 if !candidates.iter().any(|a| &a.package_name == package) {
                     apps.push(AppChoice {
                         package_name: package.clone(),
-                        label: format!("{package} (not currently on the phone or allowed)"),
+                        label: format!("{package} (chưa có trên điện thoại hoặc chưa được phép)"),
                         checked: true,
                         other_group: None,
                     });
@@ -327,7 +318,7 @@ pub async fn show_app_groups(
 
     Html(
         AppGroupsTemplate {
-            title: format!("App groups · {}", device.name),
+            title: format!("Nhóm ứng dụng · {}", device.name),
             note: usage_note(&groups, latest_status.as_ref()),
             device,
             groups: forms,
@@ -550,11 +541,11 @@ mod tests {
 
     #[test]
     fn labels() {
-        assert_eq!(duration_label(45), "45 min");
-        assert_eq!(duration_label(60), "1 h");
-        assert_eq!(duration_label(90), "1 h 30 min");
-        assert_eq!(clock_label(0), "12:00 AM");
-        assert_eq!(clock_label(15 * 60 + 5), "3:05 PM");
+        assert_eq!(duration_label(45), "45 phút");
+        assert_eq!(duration_label(60), "1 giờ");
+        assert_eq!(duration_label(90), "1 giờ 30 phút");
+        assert_eq!(clock_label(0), "00:00");
+        assert_eq!(clock_label(15 * 60 + 5), "15:05");
         assert_eq!(hours_label(Some(60), Some(60)), None);
         assert_eq!(hours_label(None, Some(60)), None);
     }
@@ -566,9 +557,9 @@ mod tests {
         g.usage_day = Some("2026-11-16".to_string());
         g.usage_reported_at = Some("2026-11-16 15:40:00".to_string());
         let s = &summaries(&[g], 0, "2026-11-16")[0];
-        assert_eq!(s.rules_label, "2 apps · 1 h a day · 3:00 PM to 8:00 PM");
-        assert_eq!(s.usage_label, "35 min of 1 h used today");
-        assert_eq!(s.status_label, "Available");
+        assert_eq!(s.rules_label, "2 ứng dụng · 1 giờ mỗi ngày · 15:00 đến 20:00");
+        assert_eq!(s.usage_label, "Đã dùng 35 phút/1 giờ hôm nay");
+        assert_eq!(s.status_label, "Có thể sử dụng");
         assert!(!s.blocked && !s.has_override);
     }
 
@@ -578,8 +569,8 @@ mod tests {
         g.used_minutes = Some(10);
         g.usage_day = Some("2026-11-15".to_string());
         let s = &summaries(&[g], 0, "2026-11-16")[0];
-        assert_eq!(s.rules_label, "2 apps · no limit or hours set");
-        assert_eq!(s.usage_label, "10 min used on 2026-11-15 (last report)");
+        assert_eq!(s.rules_label, "2 ứng dụng · chưa đặt giới hạn hoặc khung giờ");
+        assert_eq!(s.usage_label, "Đã dùng 10 phút vào 2026-11-15 (báo cáo cuối)");
     }
 
     #[test]
@@ -593,12 +584,12 @@ mod tests {
         g.override_until_ms = Some(30 * 60_000);
         let s = &summaries(std::slice::from_ref(&g), 0, "d")[0];
         assert!(!s.blocked && s.has_override);
-        assert_eq!(s.status_label, "Allowed by you for another 30 min");
+        assert_eq!(s.status_label, "Bạn đã cho phép trong 30 phút nữa");
 
         g.override_mode = Some("pause".to_string());
         g.override_until_ms = None;
         let s = &summaries(std::slice::from_ref(&g), 0, "d")[0];
         assert!(s.blocked);
-        assert_eq!(s.status_label, "Paused by you until you change it");
+        assert_eq!(s.status_label, "Bạn đã tạm dừng đến khi bạn thay đổi");
     }
 }

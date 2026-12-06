@@ -1,50 +1,49 @@
-# Kids Device MDM
+# Kids Device MDM — Trang quản trị dành cho phụ huynh
 
-A self-hosted parental-control admin server for Android phones running in [Device Owner mode](https://developer.android.com/work/dpc/build-dpc). Built to pair with [`kids-launcher-mdm`](https://github.com/siesta5787/kids-launcher-mdm), a custom Android launcher that doubles as the on-device management agent - this repo is the parent-facing web app that controls it.
+Máy chủ quản lý điện thoại Android tự lưu trữ, sử dụng [chế độ Device Owner](https://developer.android.com/work/dpc/build-dpc). Kết hợp với [kids-launcher-mdm](https://github.com/siesta5787/kids-launcher-mdm), launcher Android đồng thời là ứng dụng quản lý trên thiết bị. Repository này chứa trang web dành cho phụ huynh.
 
-Designed to run on very light hardware (a Raspberry Pi Zero 2 W is the reference target) and to actually be usable by a non-technical parent: every setting is a real web form, there's no database console involved.
+Dự án được thiết kế để chạy trên phần cứng cấu hình thấp (Raspberry Pi Zero 2 W là thiết bị tham chiếu) và dễ sử dụng với phụ huynh không chuyên về kỹ thuật. Các cài đặt đều có biểu mẫu web, không cần thao tác trực tiếp với cơ sở dữ liệu.
 
-## Features
+## Tính năng
 
-- **Set up a phone over Wi-Fi** - turn on Wireless debugging on a freshly reset phone and scan a QR code on the phone's page here; the server pairs with the phone itself (no computer, no `adb` program), installs the launcher, puts it in charge, enrolls it, and switches Developer options back off. Works on Android 14+ phones, including GrapheneOS and Google devices whose setup wizard refuses QR provisioning.
-- **Device enrollment** via a short, one-shot, human-typeable code - no QR scanning or manually typing server URLs/tokens on the phone.
-- **App allowlist**, built from the phone's own self-reported installed-app list (real checkboxes, not hand-typed Android package names).
-- **Kiosk (lock-task) mode** with per-device control over which system chrome stays available while pinned - status bar, notifications, home button, recents, power menu, lock screen.
-- **Bedtime / screen-time schedule**, separate weekday and weekend windows.
-- **Offline override PIN** - a parent-set failsafe that works with zero network connectivity, for when a policy or update ever leaves a phone unreachable.
-- **Messenger settings** for [Kids MDM IM](https://github.com/siesta5787/kids-mdm-im) - voice/video call blocking, an approved-contacts list, and push notifications through MollySocket, set per phone from this site. The messenger's parental PIN is the phone's offline override PIN. Its conversations (messages, photos, calls) are viewable here too.
-- **Launcher app updates**, pushed and installed silently via Device Owner APIs - upload a new build here, phones pick it up on their next sync.
-- Mandatory 2FA admin login, account lockout / IP-ban security log, and scheduled backups, all built in.
-- Runs on a [Box](https://github.com/siesta5787/pi2zeroserver): the Box installs it, serves it over Tailscale HTTPS, and keeps it, its system and Tailscale updated - shown and controlled from the app's **Software updates** page.
-- Installable as a PWA; bottom-tab mobile-first UI with light/dark theming that follows your device.
+- **Thiết lập điện thoại qua Wi-Fi:** trên điện thoại vừa khôi phục cài đặt gốc, sử dụng tính năng gỡ lỗi không dây và quy trình ghép nối QR của máy chủ để thiết lập thiết bị. Tài liệu gốc ghi nhận hỗ trợ Android 14+, bao gồm GrapheneOS và các thiết bị Google không hỗ trợ thiết lập QR trong trình thiết lập ban đầu.
+- **Đăng ký thiết bị:** mã ngắn dùng một lần, dễ nhập, không bắt buộc quét QR hoặc nhập URL/token thủ công.
+- **Danh sách ứng dụng được phép:** lấy từ danh sách ứng dụng đã cài mà thiết bị gửi về, hiển thị dưới dạng ô chọn thay vì nhập tên package.
+- **Chế độ kiosk (khóa tác vụ):** cấu hình theo thiết bị các thành phần hệ thống khả dụng: thanh trạng thái, thông báo, nút Home, ứng dụng gần đây, menu nguồn và màn hình khóa.
+- **Lịch ngủ và thời gian sử dụng:** khung giờ riêng cho ngày thường và cuối tuần.
+- **PIN dự phòng ngoại tuyến:** phụ huynh có thể khôi phục quyền sử dụng khi chính sách hoặc bản cập nhật khiến điện thoại mất kết nối.
+- **Cài đặt ứng dụng nhắn tin:** bản gốc tích hợp Kids MDM IM, có danh sách liên hệ được duyệt, quản lý cuộc gọi và thông báo MollySocket. Bản gốc cũng có chức năng xem nội dung hội thoại; cần đánh giá quyền riêng tư và sự minh bạch trước khi sử dụng hoặc triển khai.
+- **Cập nhật launcher:** máy chủ phân phối bản cập nhật qua API Device Owner khi thiết bị đồng bộ.
+- Xác thực hai lớp bắt buộc cho quản trị viên, khóa tài khoản, nhật ký IP bị chặn và sao lưu theo lịch.
+- Chạy trên [Box](https://github.com/siesta5787/pi2zeroserver), hỗ trợ HTTPS qua Tailscale và quản lý cập nhật trong trang **Cập nhật phần mềm**.
+- Có thể cài như PWA; giao diện ưu tiên thiết bị di động, thanh điều hướng dưới và chủ đề sáng/tối theo thiết bị.
 
-## Tech stack
+## Công nghệ
 
-Rust + [Axum](https://github.com/tokio-rs/axum) + SQLite (via `sqlx`, WAL mode) + [Askama](https://github.com/askama-rs/askama) for compile-time-checked server-rendered HTML - no JS framework, no frontend build step. Sessions via `tower-sessions`, admin passwords hashed with `argon2`.
+Rust + [Axum](https://github.com/tokio-rs/axum) + SQLite (qua `sqlx`, chế độ WAL) + [Askama](https://github.com/askama-rs/askama) để tạo HTML phía máy chủ và kiểm tra template khi biên dịch. Không cần framework JavaScript hoặc bước build frontend riêng. Phiên đăng nhập dùng `tower-sessions`, mật khẩu quản trị được băm bằng `argon2`.
 
-## Deploying
+## Triển khai
 
-See [DEPLOY.md](DEPLOY.md) for the full walkthrough. Recommended: flash a [Box](https://github.com/siesta5787/pi2zeroserver) and give it this app's link, `github.com/siesta5787/kid-phone-server`. Its releases are signed for Boxes with the key whose fingerprint is **`344a e11a 0a68 15f2 5b14`** - check that's what the Box shows before you confirm.
+Xem [DEPLOY.md](DEPLOY.md) để biết hướng dẫn gốc. Phương án gốc: cài [Box](https://github.com/siesta5787/pi2zeroserver) và cung cấp liên kết `github.com/siesta5787/kid-phone-server`. Bản phát hành upstream được ký bằng khóa có fingerprint **`344a e11a 0a68 15f2 5b14`**; đối chiếu fingerprint trước khi xác nhận. Fingerprint này không phải khóa của bản fork.
 
-Without a Box, on a 64-bit Raspberry Pi (or any aarch64 Linux box):
+Nếu không dùng Box, trên Raspberry Pi 64-bit hoặc Linux aarch64, xem và kiểm tra script cài đặt upstream tại [deploy/install.sh](https://github.com/siesta5787/kid-phone-server/blob/master/deploy/install.sh) trước khi thực thi. Script của upstream cài bản phát hành upstream, không phải bản fork Việt hóa.
 
-```bash
-curl -sSL https://raw.githubusercontent.com/siesta5787/kid-phone-server/master/deploy/install.sh | sudo bash
-```
+Máy chủ sử dụng dịch vụ systemd và mặc định chỉ lắng nghe tại `127.0.0.1:3100`. Có thể dùng [Tailscale](https://tailscale.com/) hoặc reverse proxy/VPN riêng để truy cập từ xa. Khi cài lần đầu, máy chủ cung cấp mật khẩu quản trị dùng một lần; cần đổi mật khẩu và thiết lập xác thực hai lớp.
 
-This installs a systemd service listening on `127.0.0.1:3100` only - put it behind [Tailscale](https://tailscale.com/) (or your own reverse proxy/VPN) to reach it remotely. It prints a one-time admin password on first install; you'll be forced to change it and set up two-factor login before anything else works.
-
-## Development
+## Phát triển
 
 ```bash
-cp .env.example .env   # fill in an admin username/password
+cp .env.example .env
+# Điền tên đăng nhập và mật khẩu quản trị
 cargo run
 ```
 
-See [CLAUDE.md](CLAUDE.md) for architecture notes and the device-facing API contract.
+Xem [CLAUDE.md](CLAUDE.md) để tham khảo kiến trúc và hợp đồng API dành cho thiết bị.
 
-## License
+Bản fork Android: [dev0x08/kids-launcher-mdm](https://github.com/dev0x08/kids-launcher-mdm).
 
-[GNU General Public License v3.0](LICENSE) or later.
+## Giấy phép
 
-`vendor/gpapi/` is a lightly modified copy of EFF's [gpapi](https://github.com/EFForg/rs-google-play) Google Play client, MIT-licensed - see `vendor/gpapi/LICENSE` and `vendor/gpapi/Cargo.toml` for what changed.
+[GNU General Public License v3.0](LICENSE) hoặc mới hơn.
+
+`vendor/gpapi/` là bản sửa đổi nhẹ của thư viện Google Play [gpapi](https://github.com/EFForg/rs-google-play) do EFF phát triển, theo giấy phép MIT. Xem `vendor/gpapi/LICENSE` và `vendor/gpapi/Cargo.toml` để biết chi tiết.

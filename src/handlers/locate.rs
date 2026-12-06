@@ -57,7 +57,7 @@ async fn render_locate_page(
 
     Html(
         LocateTemplate {
-            title: "Find My Device".to_string(),
+            title: "Tìm thiết bị".to_string(),
             devices,
             selected,
             selected_id,
@@ -195,7 +195,7 @@ pub async fn wipe(
         return render_locate_page(
             &state,
             Some(id),
-            Some("That didn't match the device name - nothing was wiped.".to_string()),
+            Some("Nội dung không khớp tên thiết bị - chưa xóa dữ liệu.".to_string()),
         )
         .await
         .into_response();

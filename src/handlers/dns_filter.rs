@@ -121,7 +121,7 @@ pub async fn show_dns_filter(
 
     Html(
         DnsFilterTemplate {
-            title: "DNS/Filters".to_string(),
+            title: "DNS/Bộ lọc".to_string(),
             settings,
             blocklists,
             blocked_domains,
@@ -324,7 +324,7 @@ pub async fn show_dns_log(
 
     Html(
         DnsLogTemplate {
-            title: "Blocked activity".to_string(),
+            title: "Hoạt động bị chặn".to_string(),
             devices,
             selected,
             selected_id,

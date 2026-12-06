@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
 <body class="auth-page">
     <div class="card">
-        <h1>Kids Device MDM</h1>
-        <p class="subtitle">Sign in to manage your kids' phones</p>
+        <h1>Quản lý thiết bị trẻ em</h1>
+        <p class="subtitle">Đăng nhập để quản lý điện thoại của trẻ</p>
 
         {% if let Some(e) = error %}
         <div class="error">{{ e }}</div>
         {% endif %}
 
         <form method="post" action="/login">
-            <label for="username">Username</label>
+            <label for="username">Tên đăng nhập</label>
             <input type="text" id="username" name="username" autocomplete="username" required autofocus>
 
-            <label for="password">Password</label>
+            <label for="password">Mật khẩu</label>
             <input type="password" id="password" name="password" autocomplete="current-password" required>
 
-            <button type="submit">Sign in</button>
+            <button type="submit">Đăng nhập</button>
         </form>
     </div>
 </body>

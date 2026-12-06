@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,7 +7,7 @@
 {% include "partials/app_header.html" %}
 <main class="container container-narrow">
     <div class="page-header">
-        <h1>Account</h1>
+        <h1>Tài khoản</h1>
     </div>
 
     {% if let Some(s) = success %}
@@ -18,35 +18,35 @@
     {% endif %}
 
     <div class="card">
-        <h2>Change password</h2>
-        <p class="subtitle">Signed in as <strong>{{ username }}</strong>.</p>
+        <h2>Đổi mật khẩu</h2>
+        <p class="subtitle">Đã đăng nhập với tên <strong>{{ username }}</strong>.</p>
         <form method="post" action="/account/password">
-            <label for="current_password">Current password</label>
+            <label for="current_password">Mật khẩu hiện tại</label>
             <input type="password" id="current_password" name="current_password" autocomplete="current-password" required>
 
-            <label for="new_password">New password</label>
+            <label for="new_password">Mật khẩu mới</label>
             <input type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="12" required>
 
-            <label for="confirm_password">Confirm new password</label>
+            <label for="confirm_password">Xác nhận mật khẩu mới</label>
             <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="12" required>
 
-            <button type="submit">Change password</button>
+            <button type="submit">Đổi mật khẩu</button>
         </form>
     </div>
 
     <div class="card">
-        <h2>Two-factor login</h2>
+        <h2>Xác thực hai lớp</h2>
         {% if totp_enabled %}
-        <p class="subtitle">Two-factor login is turned on.</p>
+        <p class="subtitle">Đã bật xác thực hai lớp.</p>
         <details>
-            <summary class="button-danger" style="display:inline-block; cursor:pointer; list-style:none;">Reset two-factor login&hellip;</summary>
+            <summary class="button-danger" style="display:inline-block; cursor:pointer; list-style:none;">Đặt lại xác thực hai lớp&hellip;</summary>
             <form method="post" action="/account/reset-2fa" style="margin-top:12px;">
-                <div class="error">If you've lost access to your authenticator app, resetting starts over with a brand-new QR code — you'll be sent straight to scan and verify it, and won't be able to use the rest of the site until you do.</div>
-                <button type="submit" class="button-danger">Reset two-factor login</button>
+                <div class="error">Nếu không còn truy cập được ứng dụng xác thực, việc đặt lại sẽ tạo mã QR mới. Bạn phải quét và xác minh mã trước khi tiếp tục sử dụng trang quản trị.</div>
+                <button type="submit" class="button-danger">Đặt lại xác thực hai lớp</button>
             </form>
         </details>
         {% else %}
-        <p class="subtitle">Two-factor login isn't set up yet.</p>
+        <p class="subtitle">Chưa thiết lập xác thực hai lớp.</p>
         {% endif %}
     </div>
 </main>

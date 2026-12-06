@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,7 +7,7 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Security log</h1>
+        <h1>Nhật ký bảo mật</h1>
     </div>
 
     {% if let Some(s) = success %}
@@ -15,18 +15,18 @@
     {% endif %}
 
     <div class="card">
-        <h2>Banned IPs</h2>
+        <h2>IP bị chặn</h2>
         {% if banned_ips.is_empty() %}
-        <p class="empty-state">No IPs are currently banned.</p>
+        <p class="empty-state">Hiện không có IP nào bị chặn.</p>
         {% else %}
         <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>IP address</th>
-                    <th>Banned until</th>
-                    <th>Reason</th>
-                    <th>Actions</th>
+                    <th>Địa chỉ IP</th>
+                    <th>Chặn đến</th>
+                    <th>Lý do</th>
+                    <th>Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -37,7 +37,7 @@
                     <td>{% if let Some(r) = b.reason %}{{ r }}{% endif %}</td>
                     <td>
                         <form method="post" action="/security/unban/{{ b.ip_address }}">
-                            <button type="submit" class="button-small">Unban</button>
+                            <button type="submit" class="button-small">Bỏ chặn</button>
                         </form>
                     </td>
                 </tr>
@@ -49,27 +49,27 @@
     </div>
 
     <div class="card">
-        <h2>Recent activity</h2>
-        <p class="subtitle">Most recent 200 events. Failed logins, lockouts, IP bans, and successful sign-ins.</p>
+        <h2>Hoạt động gần đây</h2>
+        <p class="subtitle">200 sự kiện gần nhất: đăng nhập thất bại, khóa truy cập, chặn IP và đăng nhập thành công.</p>
         <div class="table-wrap">
         <table>
             <thead>
                 <tr>
-                    <th>When</th>
-                    <th>Event</th>
-                    <th>Username</th>
-                    <th>IP address</th>
-                    <th>Detail</th>
+                    <th>Thời gian</th>
+                    <th>Sự kiện</th>
+                    <th>Tên đăng nhập</th>
+                    <th>Địa chỉ IP</th>
+                    <th>Chi tiết</th>
                 </tr>
             </thead>
             <tbody>
                 {% for e in events %}
                 <tr>
                     <td>{{ e.created_at }}</td>
-                    <td>{{ e.event_type }}</td>
+                    <td>{% if e.event_type == "login_failed" %}Đăng nhập thất bại{% else if e.event_type == "login_success" %}Đăng nhập thành công{% else if e.event_type == "totp_failed" %}Xác thực hai lớp thất bại{% else if e.event_type == "totp_reset" %}Đặt lại xác thực hai lớp{% else if e.event_type == "ip_banned" %}Chặn địa chỉ IP{% else if e.event_type == "password_changed" %}Đổi mật khẩu{% else if e.event_type == "google_play_signed_in" %}Đăng nhập Google Play{% else if e.event_type == "override_pin_cleared" %}Xóa PIN dự phòng{% else if e.event_type == "override_pin_changed" %}Đổi PIN dự phòng{% else if e.event_type == "backup_schedule_changed" %}Đổi lịch sao lưu{% else if e.event_type == "drive_format_triggered" %}Yêu cầu định dạng ổ đĩa{% else if e.event_type == "backup_restore_triggered" %}Yêu cầu khôi phục sao lưu{% else %}{{ e.event_type }}{% endif %}</td>
                     <td>{% if let Some(u) = e.username %}{{ u }}{% endif %}</td>
                     <td>{% if let Some(ip) = e.ip_address %}{{ ip }}{% endif %}</td>
-                    <td>{% if let Some(d) = e.detail %}{{ d }}{% endif %}</td>
+                    <td>{% if let Some(d) = e.detail %}{% if d == "account locked" %}Tài khoản bị khóa{% else %}{{ d }}{% endif %}{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>

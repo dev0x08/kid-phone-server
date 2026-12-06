@@ -56,7 +56,7 @@ impl ApkInfo {
                 .map(|c| String::from_utf8_lossy(c).to_uppercase())
                 .collect::<Vec<_>>()
                 .join(":"),
-            None => "none".to_string(),
+            None => "không có".to_string(),
         }
     }
 
@@ -70,7 +70,7 @@ impl ApkInfo {
 }
 
 /// The permissions worth a parent's attention when an update newly asks for them. Several Android
-/// permissions can map to the same label (fine and coarse location are both "Location").
+/// permissions can map to the same label (fine and coarse location are both "Vị trí").
 /// Everything not listed here is either harmless or not grantable to a normal app anyway.
 pub fn sensitive_permission_label(permission: &str) -> Option<&'static str> {
     let short = permission
@@ -78,37 +78,37 @@ pub fn sensitive_permission_label(permission: &str) -> Option<&'static str> {
         .unwrap_or(permission);
     Some(match short {
         "CAMERA" => "Camera",
-        "RECORD_AUDIO" => "Microphone",
-        "ACCESS_FINE_LOCATION" | "ACCESS_COARSE_LOCATION" => "Location",
-        "ACCESS_BACKGROUND_LOCATION" => "Location in the background",
-        "ACCESS_MEDIA_LOCATION" => "Location stored in photos",
-        "READ_CONTACTS" | "WRITE_CONTACTS" | "GET_ACCOUNTS" => "Contacts",
-        "READ_CALENDAR" | "WRITE_CALENDAR" => "Calendar",
+        "RECORD_AUDIO" => "Micrô",
+        "ACCESS_FINE_LOCATION" | "ACCESS_COARSE_LOCATION" => "Vị trí",
+        "ACCESS_BACKGROUND_LOCATION" => "Vị trí khi chạy nền",
+        "ACCESS_MEDIA_LOCATION" => "Vị trí lưu trong ảnh",
+        "READ_CONTACTS" | "WRITE_CONTACTS" | "GET_ACCOUNTS" => "Danh bạ",
+        "READ_CALENDAR" | "WRITE_CALENDAR" => "Lịch",
         "READ_SMS" | "SEND_SMS" | "RECEIVE_SMS" | "RECEIVE_MMS" | "RECEIVE_WAP_PUSH" => {
-            "Text messages"
+            "Tin nhắn SMS"
         }
-        "READ_CALL_LOG" | "WRITE_CALL_LOG" | "PROCESS_OUTGOING_CALLS" => "Call history",
+        "READ_CALL_LOG" | "WRITE_CALL_LOG" | "PROCESS_OUTGOING_CALLS" => "Lịch sử cuộc gọi",
         "CALL_PHONE" | "ANSWER_PHONE_CALLS" | "READ_PHONE_STATE" | "READ_PHONE_NUMBERS"
-        | "USE_SIP" | "ADD_VOICEMAIL" => "Phone calls",
+        | "USE_SIP" | "ADD_VOICEMAIL" => "Cuộc gọi điện thoại",
         "BODY_SENSORS" | "BODY_SENSORS_BACKGROUND" | "ACTIVITY_RECOGNITION" => {
-            "Body sensors and activity"
+            "Cảm biến cơ thể và hoạt động"
         }
         "READ_EXTERNAL_STORAGE"
         | "WRITE_EXTERNAL_STORAGE"
         | "READ_MEDIA_IMAGES"
         | "READ_MEDIA_VIDEO"
         | "READ_MEDIA_AUDIO"
-        | "READ_MEDIA_VISUAL_USER_SELECTED" => "Photos, videos and files",
-        "MANAGE_EXTERNAL_STORAGE" => "All files on the phone",
+        | "READ_MEDIA_VISUAL_USER_SELECTED" => "Ảnh, video và tệp",
+        "MANAGE_EXTERNAL_STORAGE" => "Mọi tệp trên điện thoại",
         "BLUETOOTH_SCAN"
         | "BLUETOOTH_CONNECT"
         | "BLUETOOTH_ADVERTISE"
         | "NEARBY_WIFI_DEVICES"
-        | "UWB_RANGING" => "Nearby devices",
-        "SYSTEM_ALERT_WINDOW" => "Draw over other apps",
-        "REQUEST_INSTALL_PACKAGES" => "Install other apps",
-        "QUERY_ALL_PACKAGES" => "See every installed app",
-        "PACKAGE_USAGE_STATS" => "App usage history",
+        | "UWB_RANGING" => "Thiết bị ở gần",
+        "SYSTEM_ALERT_WINDOW" => "Hiển thị trên ứng dụng khác",
+        "REQUEST_INSTALL_PACKAGES" => "Cài ứng dụng khác",
+        "QUERY_ALL_PACKAGES" => "Xem mọi ứng dụng đã cài",
+        "PACKAGE_USAGE_STATS" => "Lịch sử sử dụng ứng dụng",
         "INTERNET" => "Internet",
         _ => return None,
     })
@@ -118,17 +118,17 @@ pub fn sensitive_permission_label(permission: &str) -> Option<&'static str> {
 /// `tokio::task::spawn_blocking`. Only the manifest entry and the signing block are read, never
 /// the whole APK, so memory use stays small even for very large APKs (this runs on a Pi Zero).
 pub fn analyze(path: &Path) -> Result<ApkInfo, String> {
-    let file = File::open(path).map_err(|e| format!("can't open file: {e}"))?;
+    let file = File::open(path).map_err(|e| format!("không thể mở tệp: {e}"))?;
     let mut archive =
-        zip::ZipArchive::new(file).map_err(|e| format!("not a valid APK/zip file: {e}"))?;
+        zip::ZipArchive::new(file).map_err(|e| format!("tệp APK/ZIP không hợp lệ: {e}"))?;
 
     let mut manifest = Vec::new();
     archive
         .by_name("AndroidManifest.xml")
-        .map_err(|_| "no AndroidManifest.xml inside - not an APK".to_string())?
+        .map_err(|_| "không có AndroidManifest.xml bên trong - không phải APK".to_string())?
         .take(16 * 1024 * 1024)
         .read_to_end(&mut manifest)
-        .map_err(|e| format!("can't read AndroidManifest.xml: {e}"))?;
+        .map_err(|e| format!("không thể đọc AndroidManifest.xml: {e}"))?;
     let mut info = parse_manifest(&manifest)?;
 
     let mut abis: Vec<String> = archive
@@ -143,7 +143,7 @@ pub fn analyze(path: &Path) -> Result<ApkInfo, String> {
     abis.dedup();
     info.native_abis = abis;
 
-    let mut file = File::open(path).map_err(|e| format!("can't open file: {e}"))?;
+    let mut file = File::open(path).map_err(|e| format!("không thể mở tệp: {e}"))?;
     let cert = match signing_block_cert(&mut file) {
         Some(cert) => Some(cert),
         None => v1_signature_cert(&mut archive),
@@ -362,7 +362,7 @@ fn parse_manifest(xml: &[u8]) -> Result<ApkInfo, String> {
     }
 
     if !saw_manifest || info.package_name.is_empty() {
-        return Err("AndroidManifest.xml has no package name".to_string());
+        return Err("AndroidManifest.xml không có tên package".to_string());
     }
     info.version_code |= version_code_major << 32;
     info.permissions.sort();
@@ -556,7 +556,7 @@ mod tests {
             ],
             ..Default::default()
         };
-        assert_eq!(info.sensitive_labels(), vec!["Camera", "Location"]);
+        assert_eq!(info.sensitive_labels(), vec!["Camera", "Vị trí"]);
     }
 
     #[test]

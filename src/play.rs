@@ -74,7 +74,7 @@ where
     let handle = tokio::runtime::Handle::current();
     tokio::task::spawn_blocking(move || handle.block_on(make_future()))
         .await
-        .map_err(|e| format!("Google Play call crashed: {e}"))?
+        .map_err(|e| format!("Lời gọi Google Play gặp lỗi: {e}"))?
 }
 
 /// An error and every cause under it ("error sending request for url (...): connection closed
@@ -111,7 +111,7 @@ async fn session(state: &AppState) -> Result<Arc<Gpapi>, String> {
 
     let settings = settings(state).await;
     let (Some(email), Some(aas_token)) = (settings.email, settings.aas_token) else {
-        return Err("Not signed in to Google Play yet - see Settings → Google Play.".to_string());
+        return Err("Chưa đăng nhập Google Play - xem Cài đặt → Google Play.".to_string());
     };
     let result = login(email, aas_token).await;
     record_outcome(state, result.as_ref().err()).await;
@@ -136,7 +136,7 @@ async fn login(email: String, aas_token: String) -> Result<Gpapi, String> {
                 api.login().await.map_err(|e| describe(&e))?;
                 Ok(api)
             }
-            Err((message, false)) => Err(format!("Google Play sign-in failed: {message}")),
+            Err((message, false)) => Err(format!("Đăng nhập Google Play thất bại: {message}")),
         }
     })
     .await
@@ -174,7 +174,7 @@ pub async fn sign_in(state: &AppState, email: &str, oauth_token: &str) -> Result
     let email = email.trim();
     let oauth_token = oauth_token.trim();
     if email.is_empty() || oauth_token.is_empty() {
-        return Err("Both the account's email and the sign-in code are needed.".to_string());
+        return Err("Cần cả email tài khoản và mã đăng nhập.".to_string());
     }
     let (owned_email, owned_code) = (email.to_string(), oauth_token.to_string());
     let aas_token = run_gpapi(move || async move {
@@ -183,14 +183,13 @@ pub async fn sign_in(state: &AppState, email: &str, oauth_token: &str) -> Result
             .await
             .map_err(|e| {
                 format!(
-                    "Google didn't accept the sign-in code ({}). Codes only work once - sign \
-                     in again for a new one.",
+                    "Google không chấp nhận mã đăng nhập ({}). Mã chỉ dùng một lần - hãy đăng nhập lại để lấy mã mới.",
                     describe(&e)
                 )
             })?;
         api.get_aas_token()
             .map(str::to_string)
-            .ok_or_else(|| "Google didn't return a token".to_string())
+            .ok_or_else(|| "Google không trả về token".to_string())
     })
     .await?;
     // Proves the token works before replacing whatever was stored.
@@ -264,7 +263,7 @@ pub async fn lookup(state: &AppState, package_name: &str) -> Result<PlayApp, Str
                 Ok(r) => r,
                 Err(e) => {
                     drop_session().await;
-                    return Err(format!("Google Play lookup failed: {e}"));
+                    return Err(format!("Tra cứu Google Play thất bại: {e}"));
                 }
             }
         }
@@ -275,19 +274,17 @@ pub async fn lookup(state: &AppState, package_name: &str) -> Result<PlayApp, Str
         // Google also answers an empty response when it rejects the sign-in, so say so.
         .ok_or_else(|| {
             format!(
-                "Google Play returned nothing for {package_name}: it isn't on Google Play, isn't \
-                 available in this country, or the server's Google sign-in stopped working \
-                 (press Test on Settings → Google Play)."
+                "Google Play không trả về kết quả cho {package_name}: ứng dụng không có trên Google Play, không khả dụng tại quốc gia này hoặc phiên đăng nhập máy chủ đã hết hiệu lực (nhấn Kiểm tra trong Cài đặt → Google Play)."
             )
         })?;
     let app = item
         .details
         .as_ref()
         .and_then(|d| d.app_details.as_ref())
-        .ok_or_else(|| format!("{package_name} isn't an Android app on Google Play."))?;
+        .ok_or_else(|| format!("{package_name} không phải ứng dụng Android trên Google Play."))?;
     let version_code = app
         .version_code
-        .ok_or_else(|| format!("Google Play has no installable version of {package_name}."))?;
+        .ok_or_else(|| format!("Google Play không có phiên bản có thể cài đặt của {package_name}."))?;
     // Image type 4 is the app icon in Play's listing data (same as Aurora Store reads it).
     let icon_url = item
         .image
@@ -368,14 +365,14 @@ pub async fn files(
                 Ok(info) => info,
                 Err(e) => {
                     drop_session().await;
-                    return Err(format!("Google Play wouldn't provide a download: {e}"));
+                    return Err(format!("Google Play không cung cấp bản tải xuống: {e}"));
                 }
             }
         }
     };
     let (main_url, splits, additional, _dex_metadata) = info;
     Ok(PlayFiles {
-        main_url: main_url.ok_or("Google Play didn't provide a download link")?,
+        main_url: main_url.ok_or("Google Play không cung cấp liên kết tải xuống")?,
         splits: splits
             .into_iter()
             .filter_map(|(name, url)| Some((name?, url?)))

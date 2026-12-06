@@ -27,7 +27,7 @@ pub async fn show_history(State(state): State<AppState>, Path(id): Path<i64>) ->
         .ok()
         .flatten();
     let Some(device) = device else {
-        return (StatusCode::NOT_FOUND, "Device not found").into_response();
+        return (StatusCode::NOT_FOUND, "Không tìm thấy thiết bị").into_response();
     };
 
     let entries = sqlx::query_as::<_, DeviceBrowserHistoryEntry>(
@@ -41,7 +41,7 @@ pub async fn show_history(State(state): State<AppState>, Path(id): Path<i64>) ->
 
     Html(
         DeviceBrowserHistoryTemplate {
-            title: format!("{} - Browsing history", device.name),
+            title: format!("{} - Lịch sử duyệt web", device.name),
             device,
             entries,
         }

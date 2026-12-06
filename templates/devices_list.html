@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
@@ -7,13 +7,13 @@
 {% include "partials/app_header.html" %}
 <main class="container">
     <div class="page-header">
-        <h1>Devices</h1>
-        <a href="/devices/new" class="button">Add a device</a>
+        <h1>Thiết bị</h1>
+        <a href="/devices/new" class="button">Thêm thiết bị</a>
     </div>
-    <p class="subtitle">Add a device below, then use its own page to provision it by QR code or adb - each device's QR carries its own enrollment code plus the server URL/Tailscale key from <a href="/settings/provisioning">Provisioning settings</a>.</p>
+    <p class="subtitle">Thêm thiết bị, sau đó mở trang thiết bị để thiết lập bằng QR hoặc ADB. Mỗi mã QR chứa mã đăng ký riêng cùng URL máy chủ và khóa Tailscale từ <a href="/settings/provisioning">Cài đặt thiết lập thiết bị</a>.</p>
 
     {% if devices.is_empty() %}
-    <p class="empty-state">No devices yet. Add one to get started.</p>
+    <p class="empty-state">Chưa có thiết bị. Hãy thêm thiết bị để bắt đầu.</p>
     {% else %}
     <div class="device-list">
         {% for d in devices %}

@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 </head>
 <body class="auth-page">
     <div class="card">
-        <h1>Verify your code</h1>
-        <p class="subtitle">Enter the 6-digit code from your authenticator app.</p>
+        <h1>Xác minh mã</h1>
+        <p class="subtitle">Nhập mã 6 chữ số từ ứng dụng xác thực.</p>
 
         {% if let Some(e) = error %}
         <div class="error">{{ e }}</div>
         {% endif %}
 
         <form method="post" action="/auth/verify-2fa">
-            <label for="code">6-digit code</label>
+            <label for="code">Mã 6 chữ số</label>
             <input type="text" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
 
-            <button type="submit">Verify</button>
+            <button type="submit">Xác minh</button>
         </form>
     </div>
 </body>

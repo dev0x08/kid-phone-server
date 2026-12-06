@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 {% include "partials/head.html" %}
 {% if window_open %}
@@ -10,7 +10,7 @@
 {% include "partials/app_header.html" %}
 <main class="container container-narrow">
     <h1>Google Play</h1>
-    <p class="subtitle">Lets you add apps from Google Play to the <a href="/apps">Apps</a> catalog and keeps them updated, the same way GitHub apps are. The server signs in to Google Play with a Google account to download them.</p>
+    <p class="subtitle">Thêm ứng dụng từ Google Play vào <a href="/apps">danh mục ứng dụng</a> và cập nhật tương tự ứng dụng GitHub. Máy chủ đăng nhập Google Play bằng tài khoản Google để tải ứng dụng.</p>
 
     {% if !message.is_empty() %}
     <div class="card"><p><strong>{{ message }}</strong></p></div>
@@ -20,66 +20,66 @@
     {% endif %}
 
     <div class="card">
-        <h2>Status</h2>
+        <h2>Trạng thái</h2>
         {% if signed_in %}
-        <p>Signed in as <strong>{{ email }}</strong>{% if !signed_in_at.is_empty() %} <span class="subtitle">(since {{ signed_in_at }})</span>{% endif %}</p>
+        <p>Đã đăng nhập với tài khoản <strong>{{ email }}</strong>{% if !signed_in_at.is_empty() %} <span class="subtitle">(từ {{ signed_in_at }})</span>{% endif %}</p>
         {% if !last_error.is_empty() %}
-        <div class="error">Last attempt failed: {{ last_error }}</div>
+        <div class="error">Lần thử cuối thất bại: {{ last_error }}</div>
         {% else if !last_ok_at.is_empty() %}
-        <p class="subtitle">Last worked {{ last_ok_at }}</p>
+        <p class="subtitle">Lần hoạt động gần nhất: {{ last_ok_at }}</p>
         {% endif %}
         <div class="inline-controls">
             <form method="post" action="/settings/google-play/test">
-                <button type="submit" class="button-small" data-busy="Testing…">Test</button>
+                <button type="submit" class="button-small" data-busy="Đang kiểm tra…">Kiểm tra</button>
             </form>
-            <form method="post" action="/settings/google-play/sign-out" onsubmit="return confirm('Sign the server out of Google Play? Google Play apps stop updating until you sign in again.');">
-                <button type="submit" class="button-small button-secondary">Sign out</button>
+            <form method="post" action="/settings/google-play/sign-out" onsubmit="return confirm('Đăng xuất máy chủ khỏi Google Play? Ứng dụng Google Play sẽ ngừng cập nhật đến khi đăng nhập lại.');">
+                <button type="submit" class="button-small button-secondary">Đăng xuất</button>
             </form>
         </div>
         {% else %}
-        <p>Not signed in.</p>
+        <p>Chưa đăng nhập.</p>
         {% endif %}
     </div>
 
     <div class="card">
-        <h2>{% if signed_in %}Switch account{% else %}Sign in{% endif %}</h2>
-        <p class="subtitle"><strong>Use a spare Google account, not your main one.</strong> Downloading from Google Play outside the Play Store app is against Google's terms, and Google can block an account it catches doing it. Only free apps (and apps this account has bought) can be added.</p>
+        <h2>{% if signed_in %}Đổi tài khoản{% else %}Đăng nhập{% endif %}</h2>
+        <p class="subtitle"><strong>Dùng tài khoản Google phụ, không dùng tài khoản chính.</strong> Việc tải từ Google Play ngoài ứng dụng Play Store trái với điều khoản của Google và tài khoản có thể bị khóa. Chỉ thêm được ứng dụng miễn phí hoặc ứng dụng tài khoản này đã mua.</p>
 
         {% if window_open %}
-        <p><strong>Waiting for a phone…</strong> ({{ window_minutes_left }} min left)</p>
+        <p><strong>Đang chờ điện thoại…</strong> ({{ window_minutes_left }} phút còn lại)</p>
         <ol>
-            <li>On one of your enrolled phones or tablets, open the launcher's Settings (your unlock code).</li>
-            <li>Tap <strong>Sign in to Google Play</strong> and sign in as <strong>{{ window_email }}</strong>.</li>
-            <li>This page updates by itself once it's done.</li>
+            <li>Trên một điện thoại hoặc máy tính bảng đã đăng ký, mở Cài đặt launcher bằng mã mở khóa.</li>
+            <li>Nhấn <strong>Đăng nhập Google Play</strong> và đăng nhập bằng <strong>{{ window_email }}</strong>.</li>
+            <li>Trang này tự cập nhật khi hoàn tất.</li>
         </ol>
         <form method="post" action="/settings/google-play/cancel-signin">
-            <button type="submit" class="button-small button-secondary">Cancel</button>
+            <button type="submit" class="button-small button-secondary">Hủy</button>
         </form>
         {% else %}
         <form method="post" action="/settings/google-play/phone-signin">
-            <label for="email">Spare Google account's email</label>
-            <input type="text" id="email" name="email" inputmode="email" autocomplete="off" placeholder="e.g. ourfamily.apps@gmail.com" required>
-            <button type="submit">Sign in using a phone</button>
+            <label for="email">Email tài khoản Google phụ</label>
+            <input type="text" id="email" name="email" inputmode="email" autocomplete="off" placeholder="Ví dụ: ourfamily.apps@gmail.com" required>
+            <button type="submit">Đăng nhập bằng điện thoại</button>
         </form>
-        <p class="hint">Opens a {{ window_length }}-minute window in which one of your enrolled devices can finish the sign-in. Your password only goes to Google - the server gets a sign-in code from the phone, swaps it for a long-lived token, and keeps only that.</p>
+        <p class="hint">Mở khoảng thời gian {{ window_length }} phút để một thiết bị đã đăng ký hoàn tất đăng nhập. Mật khẩu chỉ gửi tới Google; máy chủ nhận mã đăng nhập từ điện thoại, đổi thành token dài hạn và chỉ lưu token đó.</p>
         {% endif %}
     </div>
 
     <div class="card">
         <details>
-            <summary style="cursor:pointer;"><strong>Can't use a phone? Sign in manually</strong></summary>
+            <summary style="cursor:pointer;"><strong>Không thể dùng điện thoại? Đăng nhập thủ công</strong></summary>
             <ol class="subtitle">
-                <li>On a computer, open a private browser window and go to <code>https://accounts.google.com/EmbeddedSetup</code>.</li>
-                <li>Sign in with the spare account and accept the terms if asked. The page may end up blank or spinning - that's fine.</li>
-                <li>Open the browser's developer tools (F12) → Application/Storage → Cookies → <code>accounts.google.com</code>, and copy the value of the <code>oauth_token</code> cookie (it starts with <code>oauth2_4/</code>).</li>
-                <li>Paste it below within a few minutes - it only works once.</li>
+                <li>Trên máy tính, mở cửa sổ duyệt riêng tư và truy cập <code>https://accounts.google.com/EmbeddedSetup</code>.</li>
+                <li>Đăng nhập bằng tài khoản phụ và chấp nhận điều khoản nếu được hỏi. Trang có thể trống hoặc vẫn tải; điều này bình thường.</li>
+                <li>Mở công cụ nhà phát triển của trình duyệt (F12) → Application/Storage → Cookies → <code>accounts.google.com</code>, rồi sao chép giá trị của <code>oauth_token</code> (cookie bắt đầu bằng <code>oauth2_4/</code>).</li>
+                <li>Dán giá trị bên dưới trong vài phút; chỉ dùng được một lần.</li>
             </ol>
             <form method="post" action="/settings/google-play/manual-signin">
-                <label for="manual_email">Account email</label>
+                <label for="manual_email">Email tài khoản</label>
                 <input type="text" id="manual_email" name="email" inputmode="email" autocomplete="off" required>
-                <label for="oauth_token">oauth_token cookie value</label>
+                <label for="oauth_token">Giá trị cookie oauth_token</label>
                 <input type="text" id="oauth_token" name="oauth_token" autocomplete="off" required>
-                <button type="submit" data-busy="Signing in…">Sign in</button>
+                <button type="submit" data-busy="Đang đăng nhập…">Đăng nhập</button>
             </form>
         </details>
     </div>
