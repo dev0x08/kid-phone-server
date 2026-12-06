@@ -66,10 +66,10 @@
                 {% for e in events %}
                 <tr>
                     <td>{{ e.created_at }}</td>
-                    <td>{{ e.event_type }}</td>
+                    <td>{% if e.event_type == "login_failed" %}Đăng nhập thất bại{% else if e.event_type == "login_success" %}Đăng nhập thành công{% else if e.event_type == "totp_failed" %}Xác thực hai lớp thất bại{% else if e.event_type == "totp_reset" %}Đặt lại xác thực hai lớp{% else if e.event_type == "ip_banned" %}Chặn địa chỉ IP{% else if e.event_type == "password_changed" %}Đổi mật khẩu{% else if e.event_type == "google_play_signed_in" %}Đăng nhập Google Play{% else if e.event_type == "override_pin_cleared" %}Xóa PIN dự phòng{% else if e.event_type == "override_pin_changed" %}Đổi PIN dự phòng{% else if e.event_type == "backup_schedule_changed" %}Đổi lịch sao lưu{% else if e.event_type == "drive_format_triggered" %}Yêu cầu định dạng ổ đĩa{% else if e.event_type == "backup_restore_triggered" %}Yêu cầu khôi phục sao lưu{% else %}{{ e.event_type }}{% endif %}</td>
                     <td>{% if let Some(u) = e.username %}{{ u }}{% endif %}</td>
                     <td>{% if let Some(ip) = e.ip_address %}{{ ip }}{% endif %}</td>
-                    <td>{% if let Some(d) = e.detail %}{{ d }}{% endif %}</td>
+                    <td>{% if let Some(d) = e.detail %}{% if d == "account locked" %}Tài khoản bị khóa{% else %}{{ d }}{% endif %}{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>

@@ -971,7 +971,7 @@ pub async fn list_apps(State(state): State<AppState>) -> impl IntoResponse {
 
     Html(
         AppsListTemplate {
-            title: "Apps".to_string(),
+            title: "Ứng dụng".to_string(),
             review_count: tracked.iter().filter(|a| a.needs_review()).count(),
             tracked,
         }

@@ -27,12 +27,12 @@
                 {% if app.needs_review() %}
                 <strong>Cần bạn xem xét</strong> &middot;
                 {% else if app.has_pending() %}
-                Update waiting &middot;
+                Bản cập nhật đang chờ &middot;
                 {% endif %}
                 {% if let Some(tag) = app.latest_release_tag %}
-                {{ tag }}{% if !app.enabled %} &middot; disabled{% endif %}
+                {{ tag }}{% if !app.enabled %} &middot; đã tắt{% endif %}
                 {% else %}
-                Not published yet
+                Chưa phát hành
                 {% endif %}
             </span>
         </a>

@@ -602,8 +602,7 @@ pub async fn play_signin(
     else {
         return Json(PlaySigninResponse {
             ok: false,
-            message: "The server isn't expecting a sign-in. On the parent website, open \
-                      Settings → Google Play and press \"Sign in using a phone\" first."
+            message: "Máy chủ chưa mở phiên đăng nhập. Trên trang phụ huynh, mở Cài đặt → Google Play và nhấn \"Đăng nhập bằng điện thoại\" trước."
                 .to_string(),
         });
     };
@@ -614,12 +613,12 @@ pub async fn play_signin(
                 "google_play_signed_in",
                 None,
                 None,
-                Some(&format!("{email} (from device {})", device.id)),
+                Some(&format!("{email} (từ thiết bị {})", device.id)),
             )
             .await;
             Json(PlaySigninResponse {
                 ok: true,
-                message: format!("Signed in to Google Play as {email}."),
+                message: format!("Đã đăng nhập Google Play bằng {email}."),
             })
         }
         Err(message) => Json(PlaySigninResponse { ok: false, message }),

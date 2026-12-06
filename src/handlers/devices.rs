@@ -923,7 +923,7 @@ pub async fn update_policy(
             event_type,
             Some(&admin.username),
             None,
-            Some(&format!("device {id}")),
+            Some(&format!("Thiết bị {id}")),
         )
         .await;
     }
